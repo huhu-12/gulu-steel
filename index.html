@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="咕噜钢材档">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffb3c6">
+<title>咕噜的钢材档</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#fff5f8;--card:#fff;--pri:#ffb3c6;--pri2:#ff8fa3;--accent:#fff0f3;--text:#5a4a4a;--muted:#b0a0a0;--border:#ffd6e0;--ok:#52c41a;--warn:#faad14;--err:#ff8fa3}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;overflow-x:hidden;display:flex;min-height:100vh}
+#topbar{position:fixed;top:0;left:90px;right:0;z-index:60;background:linear-gradient(135deg,#ffb3c6,#ffd6e0);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px rgba(255,179,198,.3)}
+#topbar .title{flex:1;font-size:17px;font-weight:600;white-space:nowrap}
+#topbar .save-btn{background:rgba(255,255,255,.25);border:none;color:#fff;font-size:14px;padding:7px 14px;border-radius:12px;cursor:pointer}
+#sidepanel{position:fixed;left:0;top:0;bottom:0;width:90px;background:linear-gradient(180deg,#fff,#fff5f8);border-right:2px solid var(--border);padding:0 0 10px;overflow-y:auto;z-index:100;box-shadow:2px 0 12px rgba(255,179,198,.15)}
+#sidepanel .sp-header{text-align:center;padding:10px 0 6px;font-size:13px;font-weight:700;color:var(--pri2);border-bottom:1px dashed var(--border);background:var(--accent)}
+#sidepanel .item{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;text-align:center;padding:8px 4px;border:none;background:none;font-size:11px;border-radius:0;cursor:pointer;color:var(--text);transition:background .2s;border-left:3px solid transparent;gap:2px}
+#sidepanel .item:hover{background:var(--accent)}
+#sidepanel .item:active{background:var(--accent)}
+#sidepanel .item.active{background:var(--accent);color:var(--pri2);font-weight:600;border-left:3px solid var(--pri)}
+#sidepanel .item.main-nav{font-weight:500;padding:10px 4px}
+#sidepanel .item.main-nav .ico{font-size:22px}
+#sidepanel .item.main-nav .txt{font-size:11px;line-height:1.3}
+#main{margin-left:90px;margin-top:52px;padding:12px;padding-bottom:40px;flex:1;min-width:0;width:100%}
+.page{display:none}
+.page.active{display:block}
+.page h2{font-size:18px;margin-bottom:8px;color:var(--pri2);white-space:nowrap}
+#topbar .title{flex:1;font-size:17px;font-weight:600;white-space:nowrap}
+.page .formula{background:var(--accent);border-left:4px solid var(--pri);padding:8px 12px;border-radius:12px;margin:8px 0;font-size:13px;color:var(--pri2)}
+.page .formula b{color:var(--pri)}
+.calc{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(255,179,198,.08)}
+.calc h3{font-size:15px;margin-bottom:8px;color:var(--pri2);border-bottom:2px dashed var(--border);padding-bottom:5px}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.field input,.field select,.field textarea{width:100%;padding:10px 10px;border:2px solid var(--border);border-radius:12px;font-size:15px;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pri);outline:none}
+.field textarea{resize:vertical;min-height:60px}
+.btn{display:inline-block;width:100%;padding:11px;border:none;border-radius:12px;font-size:15px;cursor:pointer;margin-top:4px;transition:opacity .2s}
+.btn:active{opacity:.8}
+.btn-calc{background:var(--pri);color:#5a4a4a}
+.btn-del{background:var(--err);color:#fff}
+.btn-sm{width:auto;padding:7px 14px;font-size:13px;border-radius:10px;border:none;cursor:pointer}
+.result{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:15px;font-weight:600;display:none}
+.result.show{display:block}
+.result.ok{background:#f0fff0;color:var(--ok)}
+.result.warn{background:#fffbe6;color:var(--warn)}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dash-card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(255,179,198,.08);text-align:center}
+.dash-card .num{font-size:24px;font-weight:700;color:var(--pri)}
+.dash-card .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.data-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.data-table th{background:var(--pri);color:#5a4a4a;padding:8px 6px;text-align:left;font-weight:600;font-size:12px;border-radius:6px}
+.data-table td{padding:7px 6px;border-bottom:1px solid var(--border)}
+.data-table tr:nth-child(even){background:var(--accent)}
+.data-table .actions{text-align:center;white-space:nowrap}
+.data-table .actions button{padding:3px 8px;font-size:12px;border:none;border-radius:6px;cursor:pointer;margin:0 2px}
+.row-del{background:var(--err);color:#fff}
+.empty-tip{text-align:center;color:var(--muted);padding:20px;font-size:14px}
+.quote-item{background:var(--accent);border-radius:12px;padding:10px;margin-bottom:8px}
+.quote-item .qi-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.quote-item .qi-name{font-weight:600;font-size:14px}
+.quote-item .qi-price{color:var(--pri);font-weight:700;font-size:15px}
+.quote-item .qi-detail{font-size:12px;color:var(--muted)}
+.quote-total{background:var(--accent);color:var(--pri2);border-radius:12px;padding:12px;margin-top:8px;text-align:right;font-size:18px;font-weight:700}
+.inv-card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(255,179,198,.08);border-left:4px solid var(--pri)}
+.inv-card .inv-name{font-weight:600;font-size:14px;color:var(--pri2)}
+.inv-card .inv-row{display:flex;justify-content:space-between;font-size:13px;margin-top:3px}
+.inv-card .inv-row span:first-child{color:var(--muted)}
+.fg-spec{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(255,179,198,.08);border-left:4px solid var(--pri)}
+.fg-spec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:2px dashed var(--border)}
+.fg-spec-name{font-weight:700;font-size:16px;color:var(--pri2)}
+.fg-spec-real{font-size:12px;color:var(--muted);margin-top:1px}
+.fg-spec-profit{background:#fffbe6;color:var(--warn);padding:3px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.fg-spec-actions{display:flex;gap:4px}
+.fg-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:5px 4px;border-bottom:1px dashed var(--accent)}
+.fg-row:last-child{border-bottom:none}
+.fg-thick{color:var(--muted);min-width:60px}
+.fg-cost{color:var(--text);text-decoration:none}
+.fg-sell{color:#e74c3c;font-weight:700;font-size:15px;margin-left:auto;margin-right:0}
+.fg-edit-table{width:100%;font-size:12px;margin-top:6px}
+.fg-edit-table input{width:100%;padding:5px;border:1px solid var(--border);border-radius:6px;font-size:13px;text-align:center}
+.fg-thead,.fg-trow{display:grid;grid-template-columns:50px 55px 55px 36px;gap:4px;align-items:center}
+.fg-thead{padding:3px 0;font-size:10px;color:var(--muted);border-bottom:2px solid var(--border);margin-bottom:4px;font-weight:600}
+.fg-thead .sell-h{color:#e74c3c}
+.fg-trow{margin-bottom:3px}
+.fg-trow input{padding:3px 4px;border:1px solid var(--border);border-radius:5px;font-size:12px;text-align:center;width:100%;box-sizing:border-box}
+.fg-trow .cost-inp{color:var(--text)}
+.fg-trow .sell-inp{color:#e74c3c;border:2px solid #e74c3c !important;background:#fff5f5;font-weight:700;font-size:13px}
+.fg-trow .sell-inp:focus{outline:none;border:2px solid #c0392b !important;background:#fff}
+.fg-trow button{padding:2px 4px;font-size:11px}
+.stk-card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(255,179,198,.08);border-left:4px solid #c0392b}
+.stk-row{margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--accent)}
+.stk-row-top{display:grid;grid-template-columns:1fr 80px 28px;gap:4px;align-items:center;margin-bottom:2px}
+.stk-row-bot{display:grid;grid-template-columns:1fr;gap:2px}
+.stk-cell{padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:13px;outline:none;width:100%;box-sizing:border-box}
+.stk-cell-note{font-size:12px;color:var(--muted)}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23ffb3c6'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='%23fff'%3E%E9%92%A2%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23ffb3c6'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='%23fff'%3E%E9%92%A2%3C/text%3E%3C/svg%3E">
+<script>
+// PWA manifest 内联
+var manifest={
+  "name":"咕噜的钢材档",
+  "short_name":"钢材档",
+  "start_url":".",
+  "display":"standalone",
+  "background_color":"#fff5f8",
+  "theme_color":"#ffb3c6",
+  "icons":[
+    {"src":"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23ffb3c6'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle' fill='%23fff'%3E%E9%92%A2%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}
+  ]
+};
+var blob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+var manifestURL=URL.createObjectURL(blob);
+var link=document.createElement("link");
+link.rel="manifest";
+link.href=manifestURL;
+document.head.appendChild(link);
+// 防止双击缩放
+document.addEventListener("gesturestart",function(e){e.preventDefault()});
+</script>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="title" id="topTitle">咕噜的钢材档</span>
+  <button class="save-btn" onclick="undoLast()" style="margin-right:6px;padding:7px 10px">↩</button>
+  <button class="save-btn" onclick="saveAll()">保存</button>
+</div>
+
+<div id="sidepanel"></div>
+<div id="main"></div>
+
+<script>
+// 运费下拉选项
+var FREIGHT_OPTS=[30,40,50,60,70,80,90,100,110,120,130,140,150];
+
+function freightSelect(id,def){
+  var v=def!=undefined?def:50;
+  var h='<select id="'+id+'">';
+  FREIGHT_OPTS.forEach(f=>{h+='<option value="'+f+'"'+(f==v?' selected':'')+'>'+f+'元</option>'});
+  h+='</select>';
+  return h;
+}
+
+var products=[
+  {id:"ctb-come",cat:"彩涂板",name:"来货每米价",
+    formula:"（吨单价 + 运费）× 吨数 ÷ 米数",
+    fields:[{key:"price",label:"吨单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight",val:50},{key:"tons",label:"吨数（吨）"},{key:"meters",label:"米数（米）"}],
+    calc:f=>(f.price+f.freight)*f.tons/f.meters,unit:"元/米"},
+  {id:"ctb-fangda",cat:"彩涂板",name:"每张价-方达",
+    formula:"板厚 × 7.85 × 长度 ×（吨单价 + 运费）",
+    fields:[{key:"thick",label:"板厚（mm）"},{key:"length",label:"长度（米）"},{key:"price",label:"吨单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight",val:50}],
+    calc:f=>f.thick*7.85*f.length*(f.price+f.freight),unit:"元/张"},
+  {id:"ctb-lantian",cat:"彩涂板",name:"每张价-蓝天",
+    formula:"（板厚 - 0.02漆膜）× 7.85 × 长度 ×（吨单价 - 税）",
+    fields:[{key:"thick",label:"板厚（mm）"},{key:"length",label:"长度（米）"},{key:"price",label:"吨单价（元/吨）"},{key:"tax",label:"税（元/吨）",val:300}],
+    calc:f=>(f.thick-0.02)*7.85*f.length*(f.price-f.tax),unit:"元/张"},
+  {id:"ctb-huijin",cat:"彩涂板",name:"每张价-汇金",
+    formula:"板厚 × 7.85 × 长度 ×（吨单价 - 税）",
+    fields:[{key:"thick",label:"板厚（mm）"},{key:"length",label:"长度（米）"},{key:"price",label:"吨单价（元/吨）"},{key:"tax",label:"税（元/吨）",val:250}],
+    calc:f=>f.thick*7.85*f.length*(f.price-f.tax),unit:"元/张"},
+  {id:"ctb-roll-m",cat:"彩涂板",name:"彩涂卷米数",
+    formula:"直径 ÷ 3.14 ÷ 基板厚 ×（直径 - 50cm）",
+    fields:[{key:"diam",label:"直径（cm）"},{key:"base",label:"基板��（mm）"}],
+    calc:f=>f.diam/3.14/f.base*(f.diam-50),unit:"米"},
+  {id:"ctb-full-roll",cat:"彩涂板",name:"整卷米数",
+    formula:"①卷吨数÷(基板×7.85) ②127.4÷基板×卷吨 ③127.4÷宽度÷基板",
+    fields:[{key:"tons",label:"卷吨数（吨）"},{key:"base",label:"基板厚（mm）"},{key:"width",label:"宽度（米）"}],
+    calc:f=>{var a=f.tons/(f.base*7.85);var b=127.4/f.base*f.tons;var c=127.4/f.width/f.base;return "①"+a.toFixed(1)+"米 ②"+b.toFixed(1)+"米 ③"+c.toFixed(1)+"米"},unit:"",text:true},
+  {id:"ctb-base-out",cat:"彩涂板",name:"基板出米",
+    formula:"127.3 ÷ 基板厚 ÷ 1.2宽 = 出米数",
+    fields:[{key:"base",label:"基板厚（mm）"},{key:"width",label:"宽度（米）",val:1.2}],
+    calc:f=>127.3/f.base/f.width,unit:"米/吨"},
+
+  {id:"fg-one",cat:"方管",name:"一根重",
+    formula:"公斤数 ÷ 件数 ÷ 支/件",
+    fields:[{key:"kg",label:"公斤数（kg）"},{key:"pieces",label:"件数"},{key:"perpiece",label:"支/件"}],
+    calc:f=>f.kg/f.pieces/f.perpiece,unit:"kg/根"},
+  {id:"fg-formula",cat:"方管",name:"公式法进价",
+    formula:"[(边+边)×2÷3.14 - 厚] × 厚 × 0.02466 × 长度 ×(单价+运费)",
+    fields:[{key:"side",label:"边长（mm）"},{key:"thick",label:"厚度（mm）"},{key:"length",label:"长度（米）"},{key:"price",label:"单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"}],
+    calc:f=>((f.side+f.side)*2/3.14-f.thick)*f.thick*0.02466*f.length*(f.price+f.freight),unit:"元/根"},
+  {id:"fg-weight",cat:"方管",name:"重量法进价",
+    formula:"一根重 ÷ 1000 × (单价+运费)",
+    fields:[{key:"kg",label:"一根重（kg）"},{key:"price",label:"单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"}],
+    calc:f=>f.kg/1000*(f.price+f.freight),unit:"元/根"},
+
+  {id:"yg",cat:"圆管/螺旋管",name:"圆管/螺旋管",
+    formula:"（外径 - 厚）× 厚 × 0.02466 × 长度 ×(单价+运费)",
+    fields:[{key:"od",label:"外径（mm）"},{key:"thick",label:"厚度（mm）"},{key:"length",label:"长度（米）"},{key:"price",label:"单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"}],
+    calc:f=>(f.od-f.thick)*f.thick*0.02466*f.length*(f.price+f.freight),unit:"元/根"},
+
+  {id:"yg-steel",cat:"圆钢",name:"圆钢重量/一米钱",
+    formula:"直径×直径×0.00617×米数=公斤；一米钱=直径×直径×0.00617×吨价",
+    fields:[{key:"dia",label:"直径（mm）"},{key:"meters",label:"米数（米）"},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>{var kg=f.dia*f.dia*0.00617*f.meters;var m1=f.dia*f.dia*0.00617*f.price;return "总重"+kg.toFixed(2)+"kg；一米钱"+m1.toFixed(2)+"元"},unit:"",text:true},
+
+  {id:"tb",cat:"铁板",name:"铁板",
+    formula:"长 × 宽 × 厚 × 7.85 ×(单价+运费)",
+    fields:[{key:"len",label:"长（米）"},{key:"wid",label:"宽（米）"},{key:"thick",label:"厚（mm）"},{key:"price",label:"单价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"}],
+    calc:f=>f.len*f.wid*f.thick*7.85*(f.price+f.freight),unit:"元"},
+
+  {id:"sj",cat:"三角铁板",name:"三角铁板",
+    formula:"边 × 边 × 厚 × 7.85 × 吨价 ÷ 2 ÷ 1000",
+    fields:[{key:"side",label:"边长（mm）"},{key:"thick",label:"厚度（mm）"},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>f.side*f.side*f.thick*7.85*f.price/2/1000,unit:"元"},
+
+  {id:"ytb",cat:"圆铁板",name:"圆铁板",
+    formula:"直径×直径×厚×7.85×吨价÷1000 或 R/2×R/2×3.14×厚×7.85×吨价÷1000",
+    fields:[{key:"dia",label:"直径（mm）"},{key:"thick",label:"厚度（mm）"},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>{var a=f.dia*f.dia*f.thick*7.85*f.price/1000;var r=f.dia/2;var b=r/2*r/2*3.14*f.thick*7.85*f.price/1000;return "直径法"+a.toFixed(2)+"元；R/2法"+b.toFixed(2)+"元"},unit:"",text:true},
+
+  {id:"bxg",cat:"不锈钢板",name:"不锈钢板",
+    formula:"长 × 宽 × 厚 × 7.93 ×(吨价+运费)÷1000",
+    fields:[{key:"len",label:"长（米）"},{key:"wid",label:"宽（米）"},{key:"thick",label:"厚（mm）"},{key:"price",label:"吨价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"}],
+    calc:f=>f.len*f.wid*f.thick*7.93*(f.price+f.freight)/1000,unit:"元"},
+
+  {id:"bxg-304",cat:"不锈钢无缝管",name:"304无缝管",
+    formula:"(外径-壁厚) × 壁厚 × 0.02491 × 米数",
+    fields:[{key:"od",label:"外径（mm）"},{key:"wt",label:"壁厚（mm）"},{key:"meters",label:"米数（米）"}],
+    calc:f=>(f.od-f.wt)*f.wt*0.02491*f.meters,unit:"kg"},
+  {id:"bxg-316l",cat:"不锈钢无缝管",name:"316L无缝管",
+    formula:"(外径-壁厚) × 壁厚 × 0.02513 × 米数",
+    fields:[{key:"od",label:"外径（mm）"},{key:"wt",label:"壁厚（mm）"},{key:"meters",label:"米数（米）"}],
+    calc:f=>(f.od-f.wt)*f.wt*0.02513*f.meters,unit:"kg"},
+  {id:"bxg-sxx",cat:"不锈钢无缝管",name:"双相钢无缝管",
+    formula:"(外径-壁厚) × 壁厚 × 0.02507 × 米数",
+    fields:[{key:"od",label:"外径（mm）"},{key:"wt",label:"壁厚（mm）"},{key:"meters",label:"米数（米）"}],
+    calc:f=>(f.od-f.wt)*f.wt*0.02507*f.meters,unit:"kg"},
+
+  {id:"hxg-1m",cat:"H型钢",name:"一米进价（1根12米）",
+    formula:"支重(kg)÷1000×吨价÷12",
+    fields:[{key:"kg",label:"支重（kg）"},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>f.kg/1000*f.price/12,unit:"元/米"},
+  {id:"hxg-total",cat:"H型钢",name:"来货总价",
+    formula:"总吨 ÷ 支数 × 单价",
+    fields:[{key:"tons",label:"总吨数（吨）"},{key:"pieces",label:"支数"},{key:"price",label:"单价（元/吨）"}],
+    calc:f=>f.tons/f.pieces*f.price,unit:"元/支"},
+  {id:"hxg-real",cat:"H型钢",name:"实际重量",
+    formula:"腹板=(总高-翼缘厚×2)×腹板厚×0.00785；翼缘=翼缘宽×翼缘厚×0.00785×2；每米重=腹板+翼缘",
+    fields:[{key:"h",label:"总高（mm）"},{key:"bf",label:"翼缘宽（mm）"},{key:"tf",label:"翼缘厚（mm）"},{key:"tw",label:"腹板厚（mm）"}],
+    calc:f=>{var web=(f.h-f.tf*2)*f.tw*0.00785;var flange=f.bf*f.tf*0.00785*2;return "腹板"+web.toFixed(2)+"kg/m + 翼缘"+flange.toFixed(2)+"kg/m = 每米"+(web+flange).toFixed(2)+"kg/m"},unit:"",text:true},
+  {id:"hxg-diff",cat:"H型钢",name:"下差实际重量",
+    formula:"差额=总吨×(1-下差率/100)；实际=总吨-差额",
+    fields:[{key:"tons",label:"总吨数（吨）"},{key:"rate",label:"下差率（%）"}],
+    calc:f=>{var diff=f.tons*(1-f.rate/100);var real=f.tons-diff;return "差额"+diff.toFixed(3)+"吨；实际"+real.toFixed(3)+"吨"},unit:"",text:true},
+
+  {id:"dxb",cat:"镀锌板",name:"镀锌板",
+    formula:"宽×厚×7.85×(吨价+运费)÷1000=一米价；3米板=一米价×3",
+    fields:[{key:"wid",label:"宽（米）"},{key:"thick",label:"厚（mm）"},{key:"price",label:"吨价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight",val:50},{key:"len",label:"板长（米），默认3",val:3}],
+    calc:f=>{var m1=f.wid*f.thick*7.85*(f.price+f.freight)/1000;return "一米"+m1.toFixed(2)+"元；"+f.len+"米板"+(m1*f.len).toFixed(2)+"元"},unit:"",text:true},
+
+  {id:"dxj",cat:"镀锌卷",name:"镀锌卷",
+    formula:"(规格-0.03)×7.85×(吨价-200税)",
+    fields:[{key:"spec",label:"规格（厚度mm）"},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>(f.spec-0.03)*7.85*(f.price-200),unit:"元/吨对应米价"},
+
+  {id:"cxg-cost",cat:"C型钢",name:"一米进价",
+    formula:"带钢(mm)×(吨价+运费)×厚度系数×7.85÷1000000",
+    fields:[{key:"strip",label:"带钢宽（mm）"},{key:"price",label:"吨价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight"},{key:"coef",label:"厚度系数",val:1}],
+    calc:f=>f.strip*(f.price+f.freight)*f.coef*7.85/1000000,unit:"元/米"},
+  {id:"cxg-weight",cat:"C型钢",name:"一米重/总吨",
+    formula:"一米重=带钢×厚×7.85；总吨=支数×一米重×总米数",
+    fields:[{key:"strip",label:"带钢宽（mm）"},{key:"thick",label:"厚度（mm）"},{key:"pieces",label:"支数"},{key:"meters",label:"总米数（米）"}],
+    calc:f=>{var m1=f.strip*f.thick*7.85;var tons=f.pieces*m1*f.meters/1000000;return "一米重"+m1.toFixed(2)+"kg/m；总吨"+tons.toFixed(3)+"吨"},unit:"",text:true},
+  {id:"cxg-sell",cat:"C型钢",name:"卖价",
+    formula:"吨价+160/180(人工)=不含税；含税+310",
+    fields:[{key:"price",label:"吨价（元/吨）"},{key:"labor",label:"人工（160或180）",val:160},{key:"tax",label:"税（含税+310）",val:310}],
+    calc:f=>{var noTax=f.price+f.labor;return "不含税"+noTax.toFixed(0)+"元/吨；含税"+(noTax+f.tax).toFixed(0)+"元/吨"},unit:"",text:true},
+
+  {id:"czb",cat:"承重板",name:"承重板（中铁）",
+    formula:"厚×7.85×(吨价+运费)÷1000=一米成本；量大+1.5，量小+2~3",
+    fields:[{key:"thick",label:"厚（mm）"},{key:"price",label:"吨价（元/吨）"},{key:"freight",label:"运费（元/吨）",type:"freight",val:50},{key:"profit",label:"利润（量大1.5/量小2~3）",val:1.5}],
+    calc:f=>{var cost=f.thick*7.85*(f.price+f.freight)/1000;return "成本"+cost.toFixed(2)+"元/米；卖价"+(cost+f.profit).toFixed(2)+"元/米"},unit:"",text:true},
+
+  {id:"mz-czb",cat:"免浇筑承重板",name:"免浇筑承重板",
+    formula:"展开宽(米)×7.85×吨价+1~3元利润",
+    note:"例: 展开0.295 → 0.295×7.85×吨价+利润",
+    fields:[{key:"width",label:"展开宽（米）",val:0.295},{key:"price",label:"吨价（元/吨）"},{key:"profit",label:"利润（1~3元）",val:2}],
+    calc:f=>f.width*7.85*f.price+f.profit,unit:"元/米"},
+
+  {id:"hj-czb",cat:"桁架楼承板",name:"桁架楼承板",
+    formula:"0.625 × 7.85 × 吨价 × 厚度",
+    fields:[{key:"price",label:"吨价（元/吨）"},{key:"thick",label:"厚度（mm）"}],
+    calc:f=>0.625*7.85*f.price*f.thick,unit:"元/米"},
+
+  {id:"pm",cat:"泡沫",name:"泡沫",
+    formula:"0.97 × 公分 × 单价",
+    fields:[{key:"cm",label:"公分（厚度cm）"},{key:"price",label:"单价（元/公分）"}],
+    calc:f=>0.97*f.cm*f.price,unit:"元"},
+
+  {id:"cg",cat:"槽钢",name:"槽钢",
+    formula:"卖价=(公斤×吨价)+利润",
+    fields:[{key:"kg",label:"公斤/支（kg）"},{key:"price",label:"吨价（元/吨）"},{key:"profit",label:"利润（元/支）",val:0}],
+    calc:f=>f.kg*f.price/1000+f.profit,unit:"元/支"},
+
+  {id:"sg",cat:"水沟",name:"水沟",
+    formula:"宽×厚×7.85×吨价 ≈54 + (弯数×2) = 卖价/米；要6米→卖价×6",
+    note:"例:1.25宽×1.3厚×7.85×4200≈54 +(弯数×2)",
+    fields:[{key:"wid",label:"宽（米）",val:1.25},{key:"thick",label:"厚（mm）",val:1.3},{key:"price",label:"吨价（元/吨）",val:4200},{key:"bends",label:"弯数",val:2},{key:"len",label:"总长（米）",val:6}],
+    calc:f=>{var perM=f.wid*f.thick*7.85*f.price/1000;perM=Math.round(perM);var sell=perM+(f.bends*2);return "约"+perM+"+"+(f.bends*2)+"="+sell+"元/米；"+f.len+"米="+sell*f.len+"元"},unit:"",text:true},
+
+  {id:"uxc",cat:"U型槽",name:"U型槽（镀锌板）",
+    formula:"一张板6米:宽×6×厚×7.85×吨价；再算一条→一米→加弯2元/个→卖价",
+    fields:[{key:"wid",label:"宽（米）"},{key:"thick",label:"厚（mm）"},{key:"price",label:"吨价（元/吨）"},{key:"bends",label:"弯数",val:2}],
+    calc:f=>{var sheet=f.wid*6*f.thick*7.85*f.price/1000;var perM=sheet/6;var sell=perM+(f.bends*2);return "一张板(6米)"+sheet.toFixed(2)+"元；一米"+perM.toFixed(2)+"元；卖价"+sell.toFixed(2)+"元/米"},unit:"",text:true},
+
+  {id:"lt",cat:"拉条",name:"拉条（圆实心）",
+    formula:"总米=长度×总数；总吨=直径×直径×0.00617×总米=公斤",
+    fields:[{key:"dia",label:"直径（mm）"},{key:"len",label:"长度（米）"},{key:"count",label:"总数"}],
+    calc:f=>{var totalM=f.len*f.count;var kg=f.dia*f.dia*0.00617*totalM;return "总米"+totalM.toFixed(1)+"米；总重"+kg.toFixed(2)+"kg"},unit:"",text:true},
+
+  {id:"pb",cat:"平板",name:"平板",
+    formula:"进价/米+5~7元=卖价（看量）；附件:进价/米+5元/米",
+    fields:[{key:"cost",label:"进价/米（元）"},{key:"profit",label:"利润（量大5/量小7）",val:5}],
+    calc:f=>f.cost+f.profit,unit:"元/米（卖价）"},
+
+  {id:"gc",cat:"钢衬",name:"钢衬",
+    formula:"宽度×0.25基厚×7.85×吨价×2=卖价",
+    note:"例:10公分宽=0.14，7.5cm=0.1，5cm=0.08",
+    fields:[{key:"wid",label:"宽度（米）"},{key:"base",label:"0.25基厚（系数）",val:0.25},{key:"price",label:"吨价（元/吨）"}],
+    calc:f=>f.wid*f.base*7.85*f.price*2,unit:"元/米"},
+
+  {id:"km",cat:"扣帽",name:"扣帽（方达0.37基板）",
+    formula:"一米出11条；15米÷11条=1.4米/条；卖2元/米，大平方1.5元/米",
+    fields:[{key:"len",label:"卷长（米）",val:15},{key:"strips",label:"出条数",val:11},{key:"price",label:"卖价（元/米）",val:2}],
+    calc:f=>{var per=f.len/f.strips;return "每条"+per.toFixed(2)+"米；卖"+f.price+"元/米；一条"+(per*f.price).toFixed(2)+"元"},unit:"",text:true},
+
+  {id:"jz",cat:"斤重",name:"斤重（方达）",
+    formula:"基板×7.85×2",
+    fields:[{key:"base",label:"基板厚（mm）"}],
+    calc:f=>f.base*7.85*2,unit:"kg/米"}
+];
+
+var mainSections=[
+  {id:"home",name:"🏠 首页仪表盘"},
+  {id:"calc",name:"🧮 计价计算器"},
+  {id:"prices",name:"💰 实时原料价"},
+  {id:"fgprice",name:"📊 方管价格表"},
+  {id:"quote",name:"📋 客户报价单"},
+  {id:"orders",name:"👛 订单台账"},
+  {id:"debt",name:"⚠️ 客户欠账"},
+  {id:"stock",name:"🛒 进货"},
+  {id:"incoming",name:"🚚 来货"},
+  {id:"inventory",name:"📦 库存管理"},
+  {id:"water",name:"💧 喝水提醒"},
+  {id:"baby",name:"🍼 AD滴剂"}
+];
+
+// 方管价格表数据（可增删改）
+var FG_DEFAULT=[
+  {id:1,spec:"2×2",real:"",profit:"2元",rows:[{thick:1.2,cost:18,sell:20}]},
+  {id:2,spec:"3×3",real:"",profit:"2元",rows:[{thick:1.1,cost:20.6,sell:23},{thick:1.2,cost:23,sell:25},{thick:1.3,cost:23,sell:26}]},
+  {id:3,spec:"3×5",real:"27×47",profit:"2元",rows:[{thick:1.1,cost:23.4,sell:26},{thick:1.2,cost:24.9,sell:28},{thick:1.3,cost:27.8,sell:30},{thick:1.4,cost:28.9,sell:31},{thick:1.5,cost:30.4,sell:33}]},
+  {id:4,spec:"4×4",real:"",profit:"2元",rows:[{thick:1.2,cost:31,sell:33},{thick:1.3,cost:33.2,sell:35},{thick:1.4,cost:35.6,sell:38},{thick:1.5,cost:35,sell:37},{thick:1.7,cost:47,sell:49},{thick:2.0,cost:48.5,sell:51}]},
+  {id:5,spec:"4×6",real:"35×55",profit:"2~3元",rows:[{thick:1.1,cost:30.9,sell:33},{thick:1.2,cost:30,sell:34},{thick:1.3,cost:31.8,sell:36},{thick:1.4,cost:34.4,sell:40},{thick:1.5,cost:36.6,sell:42},{thick:1.7,cost:41.9,sell:48},{thick:2.0,cost:66,sell:69}]},
+  {id:6,spec:"4×8",real:"37×77",profit:"3~4元",rows:[{thick:1.2,cost:37.2,sell:47},{thick:1.3,cost:40.3,sell:47},{thick:1.4,cost:47,sell:52},{thick:1.5,cost:46.7,sell:54},{thick:1.7,cost:54.3,sell:62},{thick:2.0,cost:68.3,sell:72}]},
+  {id:7,spec:"5×5",real:"",profit:"3元",rows:[{thick:1.7,cost:58,sell:61}]},
+  {id:8,spec:"5×10",real:"",profit:"4~5元",rows:[{thick:1.3,cost:60.6,sell:65},{thick:1.4,cost:60.4,sell:65},{thick:1.5,cost:66,sell:71},{thick:1.7,cost:75.6,sell:81},{thick:1.9,cost:95.4,sell:101},{thick:2.0,cost:104,sell:109}]},
+  {id:9,spec:"6×6",real:"",profit:"3~4元",rows:[{thick:1.3,cost:50.8,sell:54},{thick:1.5,cost:52,sell:56},{thick:1.7,cost:66,sell:70}]},
+  {id:10,spec:"8×8",real:"",profit:"4~5元",rows:[{thick:1.3,cost:69.2,sell:74},{thick:1.5,cost:65.3,sell:75},{thick:1.7,cost:85.2,sell:90},{thick:2.0,cost:135,sell:140}]},
+  {id:11,spec:"10×10",real:"",profit:"10元",rows:[{thick:1.4,cost:99,sell:109},{thick:1.5,cost:88.9,sell:99},{thick:1.7,cost:108.3,sell:119},{thick:1.9,cost:108.4,sell:122},{thick:2.0,cost:140,sell:150}]},
+  {id:12,spec:"25×25",real:"",profit:"2元",rows:[{thick:1.1,cost:16,sell:18}]},
+  {id:13,spec:"37×37",real:"",profit:"2元",rows:[{thick:1.3,cost:32,sell:34},{thick:1.4,cost:30.1,sell:32},{thick:1.7,cost:43,sell:45}]}
+];
+
+function LS(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function LSset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function buildHTML(){
+  var main=document.getElementById("main");
+  var panel=document.getElementById("sidepanel");
+  var ph='';
+  ph+='<div class="sp-header">咕噜的钢材档</div>';
+  mainSections.forEach(s=>{
+    var parts=s.name.split(' ');
+    var ico=parts[0]||'';
+    var txt=parts.slice(1).join(' ')||'';
+    ph+='<button class="item main-nav" onclick="goSection(\''+s.id+'\')" id="nav-'+s.id+'"><span class="ico">'+ico+'</span><span class="txt">'+txt+'</span></button>';
+  });
+  var cats=[];
+  products.forEach(p=>{if(!cats.includes(p.cat))cats.push(p.cat)});
+  panel.innerHTML=ph;
+
+  var mh='';
+
+  // 首页
+  mh+='<div class="page" id="page-home">';
+  mh+='<h2>🏠 首页仪表盘</h2>';
+  mh+='<div class="dash-grid">';
+  mh+='<div class="dash-card"><div class="num" id="dash-orders">0</div><div class="lbl">👛 本月订单</div></div>';
+  mh+='<div class="dash-card"><div class="num" id="dash-revenue">¥0</div><div class="lbl">💰 本月营业额</div></div>';
+  mh+='<div class="dash-card"><div class="num" id="dash-products">0</div><div class="lbl">📈 原料种类</div></div>';
+  mh+='<div class="dash-card"><div class="num" id="dash-inventory">0</div><div class="lbl">📦 库存品种</div></div>';
+  mh+='<div class="dash-card"><div class="num" id="dash-debt" style="color:var(--warn)">0</div><div class="lbl">⚠️ 未还欠账</div></div>';
+  mh+='<div class="dash-card"><div class="num" id="dash-water" style="font-size:24px">💧</div><div class="lbl">喝水打卡</div></div>';
+  mh+='</div>';
+  mh+='<div class="calc"><h3>⚡ 快捷操作</h3>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'quote\')">📋 新建报价单</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'orders\')">👛 记一笔订单</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'debt\')">⚠️ 登记欠账</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'water\')">💧 喝水打卡</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'baby\')">🍼 AD滴剂</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'inventory\')">📦 库存管理</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'stock\')">🚚 登记进货</button>';
+  mh+='<button class="btn btn-calc" onclick="goSection(\'calc\')">🧮 打开计算器</button>';
+  mh+='</div></div>';
+
+  // 计价计算器
+  mh+='<div class="page" id="page-calc">';
+  mh+='<h2>🧮 计价计算器</h2>';
+  mh+='<div class="note">先选品类，再选产品</div>';
+  mh+='<div class="calc" id="calc-home">';
+  mh+='<h3>选择品类</h3>';
+  mh+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  cats.forEach(cat=>{
+    mh+='<button class="btn btn-calc" style="margin:0;font-size:14px" onclick="showCatProducts(\''+cat+'\')">'+cat+'</button>';
+  });
+  mh+='</div></div>';
+  cats.forEach(cat=>{
+    mh+='<div class="calc" id="calc-cat-'+cat+'" style="display:none">';
+    mh+='<h3>'+cat+'</h3>';
+    mh+='<button class="btn-sm" style="background:var(--border);color:var(--text);margin-bottom:8px" onclick="calcBackHome()">返回品类</button>';
+    mh+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+    products.filter(p=>p.cat===cat).forEach(p=>{
+      mh+='<button class="btn-sm" style="background:var(--accent);color:var(--pri2);padding:10px 4px;font-size:13px" onclick="goCalc(\''+p.id+'\')">'+p.name+'</button>';
+    });
+    mh+='</div></div>';
+  });
+  products.forEach(p=>{
+    mh+='<div class="calc-subpage" id="calc-'+p.id+'" style="display:none">';
+    mh+='<h2>'+p.cat+' · '+p.name+'</h2>';
+    mh+='<button class="btn-sm" style="background:var(--border);color:var(--text);margin-bottom:8px" onclick="goCalcHome()">返回</button>';
+    mh+='<div class="formula">公式：<b>'+p.formula+'</b></div>';
+    if(p.note)mh+='<div class="note">'+p.note+'</div>';
+    mh+='<div class="calc"><h3>计价</h3>';
+    p.fields.forEach(f=>{
+      mh+='<div class="field"><label>'+f.label+'</label>';
+      if(f.type==="freight"){
+        mh+=freightSelect(p.id+'-'+f.key,f.val);
+      }else{
+        mh+='<input type="number" step="any" id="'+p.id+'-'+f.key+'" '+(f.val!=undefined?'value="'+f.val+'"':'')+' placeholder="输入数值">';
+      }
+      mh+='</div>';
+    });
+    mh+='<button class="btn btn-calc" onclick="doCalc(\''+p.id+'\')">计算</button>';
+    mh+='<div class="result" id="result-'+p.id+'"></div>';
+    mh+='</div></div>';
+  });
+  mh+='</div>';
+
+  // 实时原料价
+  mh+='<div class="page" id="page-prices">';
+  mh+='<h2>💰 实时原料价</h2>';
+  mh+='<div class="calc"><h3>添加/更新原料价</h3>';
+  mh+='<div class="field"><label>品类</label><input type="text" id="price-cat" placeholder="如：彩涂板/方管"></div>';
+  mh+='<div class="field"><label>规格</label><input type="text" id="price-spec" placeholder="如：0.37基板"></div>';
+  mh+='<div class="field"><label>吨价（元/吨）</label><input type="number" step="any" id="price-val" placeholder="如：4200"></div>';
+  mh+='<div class="field"><label>运费（元/吨）</label>'+freightSelect("price-freight",50)+'</div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="price-note" placeholder="如：含税/蓝天"></div>';
+  mh+='<button class="btn btn-calc" onclick="addPrice()">保存原料价</button>';
+  mh+='<div class="result" id="price-result"></div></div>';
+  mh+='<div class="calc"><h3>原料价列表</h3><div id="price-list"></div></div>';
+  mh+='</div>';
+
+  // 方管价格表
+  mh+='<div class="page" id="page-fgprice">';
+  mh+='<h2>📊 方管价格表</h2>';
+  mh+='<div class="calc"><h3>🔍 搜索</h3>';
+  mh+='<div class="field"><input type="text" id="fg-search" placeholder="搜索规格,如 3*5 或 27*47" oninput="renderFgPrice();setTimeout(function(){var el=document.getElementById(\'fg-list\');if(el)el.scrollIntoView({behavior:\'smooth\',block:\'start\'})},50)"></div></div>';
+  mh+='<div class="calc">';
+  mh+='<h3>➕ 新增规格（含厚度行）</h3>';
+  mh+='<div class="field"><label>规格</label><input type="text" id="fg-new-spec"></div>';
+  mh+='<div class="field"><label>实际</label><input type="text" id="fg-new-real"></div>';
+  mh+='<div class="field"><label>利润</label><input type="text" id="fg-new-profit"></div>';
+  mh+='<div style="font-size:12px;color:var(--muted);margin:6px 0">新建后,在下方卡片里点「➕ 加一行」即可同时输入厚度/进价/卖价</div>';
+  mh+='<button class="btn btn-calc" onclick="addFgSpec()">新增规格</button>';
+  mh+='<div class="result" id="fg-add-result"></div>';
+  mh+='</div>';
+  mh+='<div id="fg-list"></div>';
+  mh+='</div>';
+
+  // 客户报价单
+  mh+='<div class="page" id="page-quote">';
+  mh+='<h2>📋 客户报价单</h2>';
+  mh+='<div class="calc"><h3>报价信息</h3>';
+  mh+='<div class="field"><label>客户名称</label><input type="text" id="quote-customer" placeholder="如：张总"></div>';
+  mh+='<div class="field"><label>报价日期</label><input type="date" id="quote-date"></div>';
+  mh+='<div class="field"><label>选择产品</label><select id="quote-product"></select></div>';
+  mh+='<div id="quote-fields"></div>';
+  mh+='<div class="field"><label>数量</label><input type="number" step="any" id="quote-qty" value="1"></div>';
+  mh+='<div class="field"><label>单位</label><input type="text" id="quote-unit" value="根"></div>';
+  mh+='<button class="btn btn-calc" onclick="addQuoteItem()">添加到报价单</button>';
+  mh+='<div class="result" id="quote-item-result"></div></div>';
+  mh+='<div class="calc"><h3>报价明细</h3><div id="quote-items"></div><div id="quote-total"></div></div>';
+  mh+='<div class="calc"><h3>操作</h3>';
+  mh+='<button class="btn btn-calc" onclick="saveQuote()">保存报价单</button>';
+  mh+='<button class="btn btn-del" onclick="clearQuote()">清空当前报价</button></div>';
+  mh+='<div class="calc"><h3>历史报价单</h3><div id="quote-history"></div></div>';
+  mh+='</div>';
+
+  // 订单台账
+  mh+='<div class="page" id="page-orders">';
+  mh+='<h2>👛 订单台账</h2>';
+  mh+='<div class="calc"><h3>记一笔订单</h3>';
+  mh+='<div class="field"><label>日期</label><input type="date" id="order-date"></div>';
+  mh+='<div class="field"><label>客户名称</label><input type="text" id="order-customer" placeholder="如：李总"></div>';
+  mh+='<div class="field"><label>产品</label><input type="text" id="order-product" placeholder="如：彩涂板0.37方达"></div>';
+  mh+='<div class="field"><label>数量</label><input type="number" step="any" id="order-qty"></div>';
+  mh+='<div class="field"><label>单位</label><input type="text" id="order-unit" value="张"></div>';
+  mh+='<div class="field"><label>单价（元）</label><input type="number" step="any" id="order-price"></div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="order-note" placeholder="如：已收款"></div>';
+  mh+='<button class="btn btn-calc" onclick="addOrder()">保存订单</button>';
+  mh+='<div class="result" id="order-result"></div></div>';
+  mh+='<div class="calc"><h3>订单列表</h3><div id="order-list"></div></div>';
+  mh+='</div>';
+
+  // 进货记录
+  mh+='<div class="page" id="page-stock">';
+  mh+='<h2>🚚 来货登记</h2>';
+  mh+='<div class="calc"><h3>登记来货</h3>';
+  mh+='<div class="field"><label>日期</label><input type="date" id="stock-date"></div>';
+  mh+='<div class="field"><label>供应商</label><input type="text" id="stock-supplier"></div>';
+  mh+='<div class="field"><label>品类</label><input type="text" id="stock-cat"></div>';
+  mh+='<div class="field"><label>规格</label><input type="text" id="stock-spec"></div>';
+  mh+='<div class="field"><label>吨数</label><input type="number" step="any" id="stock-tons"></div>';
+  mh+='<div class="field"><label>吨价（元/吨）</label><input type="number" step="any" id="stock-price"></div>';
+  mh+='<div class="field"><label>运费（元/吨）</label>'+freightSelect("stock-freight",50)+'</div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="stock-note"></div>';
+  mh+='<button class="btn btn-calc" onclick="addIncoming()">保存来货</button>';
+  mh+='<div class="result" id="stock-result"></div></div>';
+  mh+='<div class="calc"><h3>来货列表</h3><div id="stock-list"></div></div>';
+  mh+='</div>';
+
+  // 进货（供应商价格表）
+  mh+='<div class="page" id="page-incoming">';
+  mh+='<h2>🛒 进货价格表</h2>';
+  mh+='<div class="calc"><h3>🔍 搜索</h3>';
+  mh+='<div class="field"><input type="text" id="incoming-search" placeholder="搜:钉子、焊条、李德生..." oninput="renderIncoming();setTimeout(function(){var el=document.getElementById(\'incoming-list\');if(el)el.scrollIntoView({block:\'start\'})},50)"></div></div>';
+  mh+='<div class="calc"><h3>➕ 新增项目</h3>';
+  mh+='<button class="btn btn-calc" onclick="addIncomingItem()">添加进货项目</button>';
+  mh+='<div class="result" id="incoming-result"></div></div>';
+  mh+='<div id="incoming-list"></div>';
+  mh+='</div>';
+
+  // 库存管理（自由增减）
+  mh+='<div class="page" id="page-inventory">';
+  mh+='<h2>📦 库存管理</h2>';
+  mh+='<div class="calc"><h3>添加库存项</h3>';
+  mh+='<div class="field"><label>名称</label><input type="text" id="inv-name" placeholder="如：彩涂板0.37方达"></div>';
+  mh+='<div class="field"><label>品类</label><input type="text" id="inv-cat" placeholder="如：彩涂板"></div>';
+  mh+='<div class="field"><label>规格</label><input type="text" id="inv-spec" placeholder="如：0.37基板"></div>';
+  mh+='<div class="field"><label>数量</label><input type="number" step="any" id="inv-qty" placeholder="如：50"></div>';
+  mh+='<div class="field"><label>单位</label><input type="text" id="inv-unit" placeholder="如：张/根/米/吨"></div>';
+  mh+='<div class="field"><label>存放位置</label><input type="text" id="inv-loc" placeholder="如：A区/仓库"></div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="inv-note" placeholder="如：来货日期等"></div>';
+  mh+='<button class="btn btn-calc" onclick="addInventory()">添加库存</button>';
+  mh+='<div class="result" id="inv-result"></div></div>';
+  mh+='<div class="calc"><h3>库存列表</h3><div id="inv-list"></div></div>';
+  mh+='</div>';
+
+  // 客户欠账（黄色标记）
+  mh+='<div class="page" id="page-debt">';
+  mh+='<h2>⚠️ 客户欠账</h2>';
+  mh+='<div class="calc" style="border:2px solid var(--warn)">';
+  mh+='<h3>登记欠账</h3>';
+  mh+='<div class="field"><label>客户名称</label><input type="text" id="debt-customer" placeholder="如：张总"></div>';
+  mh+='<div class="field"><label>欠款金额（元）</label><input type="number" step="any" id="debt-amount" placeholder="如：5000"></div>';
+  mh+='<div class="field"><label>买了什么</label><input type="text" id="debt-product" placeholder="如：彩涂板0.37方达 50张"></div>';
+  mh+='<div class="field"><label>谁送的货</label><input type="text" id="debt-deliverer" placeholder="如：老王/我自己"></div>';
+  mh+='<div class="field"><label>还款日期</label><input type="date" id="debt-repay"></div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="debt-note" placeholder="如：口头承诺/写了欠条"></div>';
+  mh+='<button class="btn btn-calc" onclick="addDebt()">登记欠账</button>';
+  mh+='<div class="result" id="debt-result"></div></div>';
+  mh+='<div class="calc"><h3>欠账列表</h3><div id="debt-list"></div></div>';
+  mh+='</div>';
+
+  // 喝水提醒
+  mh+='<div class="page" id="page-water">';
+  mh+='<h2>💧 喝水提醒</h2>';
+  mh+='<div class="calc"><h3>今日喝水打卡</h3>';
+  mh+='<div id="water-status" style="text-align:center;padding:12px;font-size:18px;font-weight:600;color:var(--pri2)">今日已喝 0 杯</div>';
+  mh+='<div style="display:flex;gap:8px;justify-content:center;margin:10px 0">';
+  mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;padding:12px 20px;font-size:18px" onclick="waterAdd(1)">+1杯</button>';
+  mh+='<button class="btn-sm" style="background:var(--accent);color:var(--pri2);padding:12px 20px;font-size:16px" onclick="waterAdd(-1)">-1</button>';
+  mh+='<button class="btn-sm" style="background:var(--border);color:var(--text);padding:12px 16px;font-size:14px" onclick="waterReset()">重置</button>';
+  mh+='</div>';
+  mh+='<div class="note" style="text-align:center">目标8杯/天，每次1杯约200ml</div>';
+  mh+='<div class="result" id="water-result"></div>';
+  mh+='<div style="margin-top:12px">';
+  mh+='<div class="field"><label>提醒间隔（小时）</label><input type="number" step="any" id="water-interval" value="2" style="text-align:center"></div>';
+  mh+='<button class="btn btn-calc" onclick="setWaterReminder()">设置提醒</button>';
+  mh+='</div></div>';
+  mh+='<div class="calc"><h3>本周打卡记录</h3><div id="water-week"></div></div>';
+  mh+='</div>';
+
+  // AD滴剂
+  mh+='<div class="page" id="page-baby">';
+  mh+='<h2>🍼 AD滴剂</h2>';
+  mh+='<div class="calc"><h3>今日打卡</h3>';
+  mh+='<div id="baby-status" style="text-align:center;padding:12px;font-size:18px;font-weight:600;color:var(--pri2)">今日未打卡</div>';
+  mh+='<div style="display:flex;gap:8px;justify-content:center;margin:10px 0">';
+  mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;padding:12px 24px;font-size:16px" onclick="babyCheck()">已喂AD滴剂</button>';
+  mh+='<button class="btn-sm" style="background:var(--border);color:var(--text);padding:12px 16px;font-size:14px" onclick="babyUndo()">撤销</button>';
+  mh+='</div>';
+  mh+='<div class="note" style="text-align:center">每天1次，建议固定时间服用</div>';
+  mh+='<div class="result" id="baby-result"></div></div>';
+  mh+='<div class="calc"><h3>本月打卡记录</h3><div id="baby-month"></div></div>';
+  mh+='<div class="calc"><h3>服用说明</h3>';
+  mh+='<div class="note" style="font-size:13px;line-height:1.8">';
+  mh+='• AD滴剂（维生素A+D）每天1粒/1滴<br>';
+  mh+='• 建议早餐后服用，利于吸收<br>';
+  mh+='• 连续服用不要中断，按医嘱执行<br>';
+  mh+='• 如遗忘当天未补，次日正常继续即可';
+  mh+='</div></div>';
+  mh+='</div>';
+
+  main.innerHTML=mh;
+
+  // 初始化日期
+  var today=new Date().toISOString().slice(0,10);
+  ['quote-date','order-date','stock-date','debt-repay'].forEach(id=>{
+    var el=document.getElementById(id);
+    if(el)el.value=today;
+  });
+
+  // 填充报价单产品下拉
+  var qp=document.getElementById("quote-product");
+  if(qp){
+    var qph='';
+    products.forEach(p=>{
+      qph+='<option value="'+p.id+'">'+p.cat+' · '+p.name+'</option>';
+    });
+    qp.innerHTML=qph;
+    qp.onchange=renderQuoteFields;
+    renderQuoteFields();
+  }
+}
+
+// ===== 导航 =====
+function goSection(id){
+  // 隐藏所有页面
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  // 隐藏所有计算器子页面
+  document.querySelectorAll(".calc-subpage").forEach(p=>p.style.display="none");
+
+  var page=document.getElementById("page-"+id);
+  if(page){
+    page.classList.add("active");
+  }else if(id==="calc"){
+    // 计算器首页
+    document.getElementById("page-calc").classList.add("active");
+    calcBackHome();
+  }
+
+  // 更新导航高亮
+  document.querySelectorAll("#sidepanel .item").forEach(b=>b.classList.remove("active"));
+  var nav=document.getElementById("nav-"+id);
+  if(nav)nav.classList.add("active");
+
+  // 更新标题
+  var sec=mainSections.find(s=>s.id===id);
+  document.getElementById("topTitle").textContent=sec?sec.name:"咕噜的钢材档";
+
+  // 页面特定初始化
+  if(id==="home")updateDashboard();
+  if(id==="prices")renderPrices();
+  if(id==="fgprice")renderFgPrice();
+  if(id==="quote")renderQuote();
+  if(id==="orders")renderOrders();
+  if(id==="stock")renderIncomingLog();
+  if(id==="incoming")renderIncoming();
+  if(id==="inventory")renderInventory();
+  if(id==="debt")renderDebt();
+  if(id==="water")renderWater();
+  if(id==="baby")renderBaby();
+
+  window.scrollTo(0,0);
+}
+
+// ===== 计价计算器 =====
+function showCatProducts(cat){
+  document.getElementById("calc-home").style.display="none";
+  cats_all().forEach(c=>{
+    var el=document.getElementById("calc-cat-"+c);
+    if(el)el.style.display="none";
+  });
+  var target=document.getElementById("calc-cat-"+cat);
+  if(target)target.style.display="block";
+}
+
+function cats_all(){
+  var cats=[];
+  products.forEach(p=>{if(!cats.includes(p.cat))cats.push(p.cat)});
+  return cats;
+}
+
+function calcBackHome(){
+  document.getElementById("calc-home").style.display="block";
+  cats_all().forEach(c=>{
+    var el=document.getElementById("calc-cat-"+c);
+    if(el)el.style.display="none";
+  });
+}
+
+function goCalcHome(){
+  document.getElementById("page-calc").classList.add("active");
+  // 隐藏所有计算子页面
+  document.querySelectorAll(".calc-subpage").forEach(pg=>pg.style.display="none");
+  calcBackHome();
+}
+
+function goCalc(pid){
+  var p=products.find(x=>x.id===pid);
+  if(!p)return;
+  // 隐藏品类选择
+  document.getElementById("calc-home").style.display="none";
+  cats_all().forEach(c=>{
+    var el=document.getElementById("calc-cat-"+c);
+    if(el)el.style.display="none";
+  });
+  // 隐藏所有计算子页面
+  document.querySelectorAll(".calc-subpage").forEach(pg=>pg.style.display="none");
+  // 显示目标计算页
+  var calcPage=document.getElementById("calc-"+pid);
+  if(calcPage){
+    calcPage.style.display="block";
+    // 隐藏结果
+    var res=document.getElementById("result-"+pid);
+    if(res)res.classList.remove("show");
+  }
+}
+
+function doCalc(pid){
+  var p=products.find(x=>x.id===pid);
+  if(!p)return;
+  var f={};
+  var hasError=false;
+  p.fields.forEach(fld=>{
+    var el=document.getElementById(pid+"-"+fld.key);
+    if(el){
+      var v=parseFloat(el.value);
+      if(isNaN(v)){
+        hasError=true;
+      }
+      f[fld.key]=v;
+    }
+  });
+  var res=document.getElementById("result-"+pid);
+  if(hasError){
+    res.className="result show warn";
+    res.textContent="⚠️ 请填写所有数值";
+    return;
+  }
+  try{
+    var result=p.calc(f);
+    var display=result;
+    if(typeof result==="number"){
+      display=(Math.abs(result)<0.01?result.toFixed(6):result.toFixed(2))+(p.unit?" "+p.unit:"");
+    }
+    res.className="result show ok";
+    res.textContent="✅ "+display;
+  }catch(e){
+    res.className="result show warn";
+    res.textContent="⚠️ 计算出错："+e.message;
+  }
+}
+
+// ===== 实时原料价 =====
+function addPrice(){
+  var cat=val("price-cat"),spec=val("price-spec"),v=val("price-val"),freight=val("price-freight"),note=val("price-note");
+  if(!cat||!spec||!v){
+    showResult("price-result","warn","⚠️ 请填写品类、规格和吨价");
+    return;
+  }
+  var list=LS("prices",[]);
+  // 同品类同规格则更新
+  var existing=list.find(x=>x.cat===cat&&x.spec===spec);
+  if(existing){
+    existing.price=v;existing.freight=freight;existing.note=note;existing.time=Date.now();
+  }else{
+    list.push({id:Date.now(),cat,spec,price:v,freight,note,time:Date.now()});
+  }
+  LSset("prices",list);
+  // 清空输入
+  setVal("price-cat","");setVal("price-spec","");setVal("price-val","");setVal("price-note","");
+  showResult("price-result","ok","✅ 已保存");
+  renderPrices();
+}
+
+function delPrice(id){
+  var list=LS("prices",[]);
+  list=list.filter(x=>x.id!==id);
+  LSset("prices",list);
+  renderPrices();
+}
+
+function renderPrices(){
+  var list=LS("prices",[]);
+  var el=document.getElementById("price-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无原料价记录</div>';return}
+  var h='<table class="data-table"><thead><tr><th>品类</th><th>规格</th><th>吨价</th><th>运费</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+  list.sort((a,b)=>b.time-a.time).forEach(x=>{
+    h+='<tr><td>'+esc(x.cat)+'</td><td>'+esc(x.spec)+'</td><td>'+x.price+'</td><td>'+x.freight+'</td><td>'+esc(x.note||"")+'</td><td class="actions"><button class="row-del" onclick="delPrice('+x.id+')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+
+// ===== 客户报价单 =====
+function renderQuoteFields(){
+  var pid=val("quote-product");
+  var p=products.find(x=>x.id===pid);
+  var el=document.getElementById("quote-fields");
+  if(!p||!el){if(el)el.innerHTML="";return}
+  var h='';
+  p.fields.forEach(f=>{
+    h+='<div class="field"><label>'+f.label+'</label>';
+    if(f.type==="freight"){
+      h+=freightSelect("qf-"+f.key,f.val);
+    }else{
+      h+='<input type="number" step="any" id="qf-'+f.key+'" '+(f.val!=undefined?'value="'+f.val+'"':'')+' placeholder="输入数值">';
+    }
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
+function addQuoteItem(){
+  var pid=val("quote-product");
+  var p=products.find(x=>x.id===pid);
+  if(!p){showResult("quote-item-result","warn","⚠️ 请选择产品");return}
+  var f={};
+  var hasError=false;
+  p.fields.forEach(fld=>{
+    var el=document.getElementById("qf-"+fld.key);
+    if(el){
+      var v=parseFloat(el.value);
+      if(isNaN(v))hasError=true;
+      f[fld.key]=v;
+    }
+  });
+  if(hasError){showResult("quote-item-result","warn","⚠️ 请填写所有参数");return}
+  var result=p.calc(f);
+  if(typeof result!=="number"){
+    showResult("quote-item-result","warn","⚠️ 该产品无法直接报价（多结果）");
+    return;
+  }
+  var qty=parseFloat(val("quote-qty"))||1;
+  var unit=val("quote-unit")||"根";
+  var items=LS("quoteItems",[]);
+  items.push({id:Date.now(),pid:p.id,name:p.cat+"·"+p.name,unitPrice:result,qty,unit,total:result*qty});
+  LSset("quoteItems",items);
+  showResult("quote-item-result","ok","✅ 已添加：单价"+result.toFixed(2)+"元 × "+qty+unit);
+  // 清空数量
+  setVal("quote-qty","1");
+  renderQuote();
+}
+
+function delQuoteItem(id){
+  var items=LS("quoteItems",[]);
+  items=items.filter(x=>x.id!==id);
+  LSset("quoteItems",items);
+  renderQuote();
+}
+
+function clearQuote(){
+  LSset("quoteItems",[]);
+  setVal("quote-customer","");
+  renderQuote();
+  showResult("quote-item-result","ok","✅ 已清空");
+}
+
+function renderQuote(){
+  var items=LS("quoteItems",[]);
+  var el=document.getElementById("quote-items");
+  var tel=document.getElementById("quote-total");
+  if(!el)return;
+  if(items.length===0){
+    el.innerHTML='<div class="empty-tip">暂无报价明细</div>';
+    if(tel)tel.innerHTML="";
+    return;
+  }
+  var h='';
+  var total=0;
+  items.forEach(x=>{
+    total+=x.total;
+    h+='<div class="quote-item">';
+    h+='<div class="qi-head"><span class="qi-name">'+esc(x.name)+'</span><span class="qi-price">'+x.total.toFixed(2)+'元</span></div>';
+    h+='<div class="qi-detail">单价'+x.unitPrice.toFixed(2)+' × '+x.qty+x.unit+'</div>';
+    h+='<div style="text-align:right;margin-top:4px"><button class="row-del" onclick="delQuoteItem('+x.id+')">删除</button></div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;
+  if(tel)tel.innerHTML='<div class="quote-total">合计：'+total.toFixed(2)+' 元</div>';
+}
+
+function saveQuote(){
+  var items=LS("quoteItems",[]);
+  if(items.length===0){showResult("quote-item-result","warn","⚠️ 报价单为空");return}
+  var customer=val("quote-customer")||"未命名客户";
+  var date=val("quote-date")||new Date().toISOString().slice(0,10);
+  var total=items.reduce((s,x)=>s+x.total,0);
+  var history=LS("quoteHistory",[]);
+  history.unshift({id:Date.now(),customer,date,items:items.slice(),total});
+  LSset("quoteHistory",history);
+  LSset("quoteItems",[]);
+  setVal("quote-customer","");
+  renderQuote();
+  renderQuoteHistory();
+  showResult("quote-item-result","ok","✅ 报价单已保存（"+customer+" · "+total.toFixed(2)+"元）");
+}
+
+function delQuoteHistory(id){
+  var history=LS("quoteHistory",[]);
+  history=history.filter(x=>x.id!==id);
+  LSset("quoteHistory",history);
+  renderQuoteHistory();
+}
+
+function renderQuoteHistory(){
+  var history=LS("quoteHistory",[]);
+  var el=document.getElementById("quote-history");
+  if(!el)return;
+  if(history.length===0){el.innerHTML='<div class="empty-tip">暂无历史报价单</div>';return}
+  var h='';
+  history.forEach(q=>{
+    h+='<div class="quote-item">';
+    h+='<div class="qi-head"><span class="qi-name">'+esc(q.customer)+' · '+q.date+'</span><span class="qi-price">'+q.total.toFixed(2)+'元</span></div>';
+    q.items.forEach(x=>{
+      h+='<div class="qi-detail">'+esc(x.name)+'：'+x.unitPrice.toFixed(2)+'×'+x.qty+x.unit+'='+x.total.toFixed(2)+'</div>';
+    });
+    h+='<div style="text-align:right;margin-top:4px"><button class="row-del" onclick="delQuoteHistory('+q.id+')">删除</button></div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
+// ===== 订单台账 =====
+function addOrder(){
+  var date=val("order-date"),customer=val("order-customer"),product=val("order-product");
+  var qty=parseFloat(val("order-qty")),unit=val("order-unit"),price=parseFloat(val("order-price")),note=val("order-note");
+  if(!customer||!product||isNaN(qty)||isNaN(price)){
+    showResult("order-result","warn","⚠️ 请填写客户、产品、数量和单价");
+    return;
+  }
+  var list=LS("orders",[]);
+  list.push({id:Date.now(),date,customer,product,qty,unit,price,total:qty*price,note});
+  LSset("orders",list);
+  setVal("order-customer","");setVal("order-product","");setVal("order-qty","");setVal("order-price","");setVal("order-note","");
+  showResult("order-result","ok","✅ 订单已保存（"+(qty*price).toFixed(2)+"元）");
+  renderOrders();
+}
+
+function delOrder(id){
+  var list=LS("orders",[]);
+  list=list.filter(x=>x.id!==id);
+  LSset("orders",list);
+  renderOrders();
+}
+
+function renderOrders(){
+  var list=LS("orders",[]);
+  var el=document.getElementById("order-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无订单</div>';return}
+  list.sort((a,b)=>b.id-a.id);
+  var h='<table class="data-table"><thead><tr><th>日期</th><th>客户</th><th>产品</th><th>数量</th><th>单价</th><th>总额</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+  list.forEach(x=>{
+    h+='<tr><td>'+x.date+'</td><td>'+esc(x.customer)+'</td><td>'+esc(x.product)+'</td><td>'+x.qty+x.unit+'</td><td>'+x.price+'</td><td>'+x.total.toFixed(0)+'</td><td>'+esc(x.note||"")+'</td><td class="actions"><button class="row-del" onclick="delOrder('+x.id+')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+
+// ===== 来货登记 =====
+function addIncoming(){
+  var date=val("stock-date"),supplier=val("stock-supplier"),cat=val("stock-cat"),spec=val("stock-spec");
+  var tons=parseFloat(val("stock-tons")),price=parseFloat(val("stock-price")),freight=val("stock-freight"),note=val("stock-note");
+  if(!supplier||!cat||isNaN(tons)||isNaN(price)){
+    showResult("stock-result","warn","⚠️ 请填写供应商、品类、吨数和吨价");
+    return;
+  }
+  var list=LS("incomingLog",[]);
+  list.push({id:Date.now(),date,supplier,cat,spec,tons,price,freight:parseFloat(freight),total:tons*price,note});
+  LSset("incomingLog",list);
+  setVal("stock-supplier","");setVal("stock-cat","");setVal("stock-spec","");setVal("stock-tons","");setVal("stock-price","");setVal("stock-note","");
+  showResult("stock-result","ok","✅ 来货已登记（"+tons+"吨 × "+price+"元 = "+(tons*price).toFixed(0)+"元）");
+  renderIncomingLog();
+}
+function delIncomingLog(id){
+  var list=LS("incomingLog",[]);
+  list=list.filter(x=>x.id!==id);
+  LSset("incomingLog",list);
+  renderIncomingLog();
+}
+function renderIncomingLog(){
+  var list=LS("incomingLog",[]);
+  var el=document.getElementById("stock-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无来货记录</div>';return}
+  list.sort((a,b)=>b.id-a.id);
+  var h='<table class="data-table"><thead><tr><th>日期</th><th>供应商</th><th>品类</th><th>规格</th><th>吨数</th><th>吨价</th><th>总额</th><th>操作</th></tr></thead><tbody>';
+  list.forEach(x=>{
+    h+='<tr><td>'+x.date+'</td><td>'+esc(x.supplier)+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.spec||"")+'</td><td>'+x.tons+'</td><td>'+x.price+'</td><td>'+x.total.toFixed(0)+'</td><td class="actions"><button class="row-del" onclick="delIncomingLog('+x.id+')">删</button></td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+
+// ===== 进货价格表 =====
+var INCOMING_DEFAULT=[
+  {id:1,item:"铜福字",stockNote:"每种10个存货",rows:[
+    {spec:"1.5米",price:"210元",priceColor:0,note:""},
+    {spec:"1.2米",price:"140元",priceColor:0,note:""}
+  ]},
+  {id:2,item:"阳光板(瓦槽)",stockNote:"每种60张存货\n外面1.0厚,里面0.9厚(实卡0.88~0.91)",rows:[
+    {spec:"980型",price:"10元/米",priceColor:0,note:"1.5公斤/米"},
+    {spec:"860型",price:"8.5元/米",priceColor:0,note:"1.3公斤/米(最低)"},
+    {spec:"900型",price:"8.5元/米",priceColor:0,note:"1.3公斤/米(最低)"}
+  ]},
+  {id:3,item:"钉子",stockNote:"每种最少6盒存货",suppliers:[
+    {brand:"李德生",rows:[
+      {spec:"20#",price:"230/箱",priceColor:1,note:""},
+      {spec:"25#",price:"210/箱",priceColor:1,note:""},
+      {spec:"75#",price:"160/箱",priceColor:1,note:""},
+      {spec:"100#",price:"160/箱",priceColor:1,note:""}
+    ]},
+    {brand:"大旭",rows:[
+      {spec:"40#",price:"190/箱",priceColor:1,note:""},
+      {spec:"125#",price:"170/箱",priceColor:1,note:""}
+    ]},
+    {brand:"速钻",rows:[
+      {spec:"50#",price:"175/箱",priceColor:1,note:""},
+      {spec:"165#",price:"252/箱",priceColor:1,note:""}
+    ]}
+  ]},
+  {id:4,item:"焊条",stockNote:"",suppliers:[
+    {brand:"金桥焊条",rows:[
+      {spec:"J422 3.2",price:"93元/件",priceColor:1,note:"4包/件,30件"},
+      {spec:"J422 2.5",price:"100元/件",priceColor:1,note:"4包/件,50件"}
+    ]}
+  ]},
+  {id:5,item:"胀管",stockNote:"每种2件存货",suppliers:[
+    {brand:"李德生",rows:[
+      {spec:"12×120(∅11.5粗,比正标∅11.7粗小一点)",price:"8盒/箱",priceColor:1,note:"400个,230元/箱"}
+    ]},
+    {brand:"盐山",rows:[
+      {spec:"12粗×120长 国标",price:"10盒/箱",priceColor:1,note:"240个,190元/箱"},
+      {spec:"12粗×120长 中标",price:"10盒/箱",priceColor:1,note:"320个,220元/箱"}
+    ]}
+  ]},
+  {id:6,item:"结构胶",stockNote:"最少3箱存货",suppliers:[
+    {brand:"李德生",rows:[
+      {spec:"明牌水晶牌",price:"宝身6年",priceColor:1,note:"150元,20支/箱"}
+    ]},
+    {brand:"燕山",rows:[
+      {spec:"永安爱牌",price:"10年",priceColor:1,note:"150元,20支/箱"}
+    ]}
+  ]},
+  {id:7,item:"吊车",stockNote:"每种一件存货",suppliers:[
+    {brand:"金牌",rows:[
+      {spec:"大",price:"1.7厚",priceColor:1,note:"60元/支"},
+      {spec:"小",price:"1.5厚",priceColor:1,note:"42元/支"}
+    ]}
+  ]},
+  {id:8,item:"彩钢卷",stockNote:"出的米数越多,基板越薄\n127.3÷基板厚度÷1.2宽=出米数",rows:[]},
+  {id:9,item:"枪尖",stockNote:"2件存货,不含运费",rows:[
+    {spec:"临沂金狮门件",price:"2.5厚",priceColor:1,note:"400个/件,0.75元/个"}
+  ]},
+  {id:10,item:"镀锌板",stockNote:"",rows:[]},
+  {id:11,item:"万博园/鑫顺达(镀锌板)",stockNote:"多家同价(到这),可改件",rows:[
+    {spec:"卷/平板",price:"",priceColor:0,note:""}
+  ]},
+  {id:12,item:"U型槽",stockNote:"每种3支存货",suppliers:[
+    {brand:"金牌",rows:[
+      {spec:"5公分",price:"1.2厚",priceColor:1,note:"26元/支"},
+      {spec:"7.5公分",price:"1.2厚",priceColor:1,note:"31元/支"},
+      {spec:"10公分",price:"1.5厚",priceColor:1,note:"46元/支"}
+    ]}
+  ]}
+];
+
+function incomingData(){
+  var d=LS("incomingPrice_v3",null);
+  if(!d){LSset("incomingPrice_v3",INCOMING_DEFAULT);return INCOMING_DEFAULT}
+  return d;
+}
+function incomingSave(d){LSset("incomingPrice_v3",d)}
+
+function addIncomingItem(){
+  var list=incomingData();
+  list.push({id:Date.now(),item:"新项目",stockNote:"",rows:[],suppliers:[]});
+  incomingSave(list);renderIncoming();
+}
+function delIncomingItem(id){
+  if(!confirm("确定删除？"))return;
+  var list=incomingData().filter(x=>x.id!==id);
+  incomingSave(list);renderIncoming();
+}
+function incomingInline(id,field,v){
+  var list=incomingData();
+  var item=list.find(x=>x.id===id);
+  if(item){item[field]=v;incomingSave(list);}
+}
+function incomingRowInline(sid,ri,field,v){
+  var list=incomingData();
+  var item=list.find(x=>x.id===sid);
+  if(item&&item.rows[ri]){item.rows[ri][field]=v;incomingSave(list);}
+}
+function incomingSupplierInline(sid,si,field,v){
+  var list=incomingData();
+  var item=list.find(x=>x.id===sid);
+  if(item&&item.suppliers&&item.suppliers[si]){item.suppliers[si][field]=v;incomingSave(list);}
+}
+function addIncomingRow(id){
+  var list=incomingData();
+  var item=list.find(x=>x.id===id);
+  if(item){
+    if(!item.rows)item.rows=[];
+    item.rows.push({spec:"",price:"",priceColor:1,note:""});
+    incomingSave(list);renderIncoming();
+  }
+}
+function delIncomingRow(sid,ri){
+  var list=incomingData();
+  var item=list.find(x=>x.id===sid);
+  if(item&&item.rows){
+    item.rows.splice(ri,1);
+    incomingSave(list);renderIncoming();
+  }
+}
+
+function renderIncoming(){
+  var list=incomingData();
+  var q=(val("incoming-search")||"").trim().toLowerCase();
+  var el=document.getElementById("incoming-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无进货项目</div>';return}
+  var h='';
+  list.forEach(item=>{
+    var haystack=(item.item+" "+(item.stockNote||"")+" "+(item.rows||[]).map(r=>r.spec+" "+r.price).join(" ")+(item.suppliers||[]).map(s=>s.brand+" "+(s.rows||[]).map(r=>r.spec+" "+r.price).join(" ")).join(" ")).toLowerCase();
+    if(q&&haystack.indexOf(q)<0)return;
+    h+='<div class="stk-card">';
+    h+='<input type="text" value="'+esc(item.item)+'" oninput="incomingInline('+item.id+',\'item\',this.value)" style="width:100%;color:#c0392b;font-weight:700;font-size:18px;border:none;background:transparent;outline:none;margin-bottom:4px">';
+    h+='<textarea oninput="incomingInline('+item.id+',\'stockNote\',this.value)" placeholder="存货说明" style="width:100%;color:#2e7d32;font-size:14px;border:none;background:transparent;outline:none;resize:vertical;min-height:30px;margin-bottom:6px">'+esc(item.stockNote||"")+'</textarea>';
+    function renderRow(r,ri){
+      var pc=r.priceColor===1;
+      var priceStyle='color:'+(pc?'#c0392b':'var(--text)')+';border:1px solid '+(pc?'#c0392b':'var(--border)')+';background:'+(pc?'#fff5f5':'#fff')+';';
+      var ph='<div class="stk-row">';
+      ph+='<div class="stk-row-top">';
+      ph+='<input type="text" value="'+esc(r.spec)+'" oninput="incomingRowInline('+item.id+','+ri+',\'spec\',this.value)" class="stk-cell" placeholder="规格">';
+      ph+='<input type="text" value="'+esc(r.price)+'" oninput="incomingRowInline('+item.id+','+ri+',\'price\',this.value)" style="'+priceStyle+'font-weight:700;width:100%;padding:4px 6px;border-radius:6px;font-size:13px;outline:none;box-sizing:border-box" placeholder="价格">';
+      ph+='<button class="btn-sm row-del" style="padding:4px 6px;font-size:12px" onclick="delIncomingRow('+item.id+','+ri+')">×</button>';
+      ph+='</div>';
+      if(r.note){
+        ph+='<div class="stk-row-bot">';
+        ph+='<input type="text" value="'+esc(r.note)+'" oninput="incomingRowInline('+item.id+','+ri+',\'note\',this.value)" class="stk-cell stk-cell-note">';
+        ph+='</div>';
+      }
+      ph+='</div>';
+      return ph;
+    }
+    if(item.rows&&item.rows.length){
+      item.rows.forEach((r,ri)=>{h+=renderRow(r,ri)});
+    }
+    if(item.suppliers&&item.suppliers.length){
+      item.suppliers.forEach((s,si)=>{
+        h+='<div style="border-top:1px dashed var(--border);padding-top:4px;margin-top:4px">';
+        h+='<input type="text" value="'+esc(s.brand||"")+'" oninput="incomingSupplierInline('+item.id+','+si+',\'brand\',this.value)" placeholder="品牌" style="color:#3b6cd6;font-weight:700;width:100%;border:none;background:transparent;outline:none;font-size:14px;margin-bottom:4px">';
+        if(s.rows){
+          s.rows.forEach((r,ri)=>{h+=renderRow(r,ri)});
+        }
+        if(s.qtyCol2){
+          s.qtyCol2.forEach((r,ri)=>{h+=renderRow(r,ri)});
+        }
+        h+='</div>';
+      });
+    }
+    h+='<div style="display:flex;gap:6px;margin-top:6px">';
+    h+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;flex:1;font-size:12px;padding:5px" onclick="addIncomingRow('+item.id+')">➕ 加一行</button>';
+    h+='<button class="btn-sm row-del" style="flex:1;font-size:12px;padding:5px" onclick="delIncomingItem('+item.id+')">删除</button>';
+    h+='</div>';
+    h+='</div>';
+  });
+  if(!h)h='<div class="empty-tip">没找到匹配项</div>';
+  el.innerHTML=h;
+}
+
+// ===== 库存管理 =====
+function addInventory(){
+  var name=val("inv-name"),cat=val("inv-cat"),spec=val("inv-spec");
+  var qty=parseFloat(val("inv-qty")),unit=val("inv-unit"),loc=val("inv-loc"),note=val("inv-note");
+  if(!name||isNaN(qty)){
+    showResult("inv-result","warn","⚠️ 请填写名称和数量");
+    return;
+  }
+  var list=LS("inventory",[]);
+  list.push({id:Date.now(),name,cat,spec,qty,unit,loc,note,time:Date.now()});
+  LSset("inventory",list);
+  setVal("inv-name","");setVal("inv-cat","");setVal("inv-spec","");setVal("inv-qty","");setVal("inv-unit","");setVal("inv-loc","");setVal("inv-note","");
+  showResult("inv-result","ok","✅ 库存已添加");
+  renderInventory();
+}
+
+function delInventory(id){
+  var list=LS("inventory",[]);
+  list=list.filter(x=>x.id!==id);
+  LSset("inventory",list);
+  renderInventory();
+}
+
+function invAdjust(id,delta){
+  var list=LS("inventory",[]);
+  var item=list.find(x=>x.id===id);
+  if(item){
+    item.qty+=delta;
+    LSset("inventory",list);
+    renderInventory();
+  }
+}
+
+function renderInventory(){
+  var list=LS("inventory",[]);
+  var el=document.getElementById("inv-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无库存</div>';return}
+  list.sort((a,b)=>b.time-a.time);
+  var h='';
+  list.forEach(x=>{
+    h+='<div class="inv-card">';
+    h+='<div class="inv-name">'+esc(x.name)+'</div>';
+    if(x.spec)h+='<div class="inv-row"><span>规格</span><span>'+esc(x.spec)+'</span></div>';
+    h+='<div class="inv-row"><span>数量</span><span><button class="btn-sm" style="background:var(--pri);color:#5a4a4a;padding:2px 8px;font-size:14px;margin-right:4px" onclick="invAdjust('+x.id+',-1)">-</button>'+x.qty+' '+esc(x.unit||"")+'<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;padding:2px 8px;font-size:14px;margin-left:4px" onclick="invAdjust('+x.id+',1)">+</button></span></div>';
+    if(x.loc)h+='<div class="inv-row"><span>位置</span><span>'+esc(x.loc)+'</span></div>';
+    if(x.note)h+='<div class="inv-row"><span>备注</span><span>'+esc(x.note)+'</span></div>';
+    h+='<div style="text-align:right;margin-top:6px"><button class="row-del" onclick="delInventory('+x.id+')">删除</button></div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
+// ===== 客户欠账 =====
+function addDebt(){
+  var customer=val("debt-customer"),amount=parseFloat(val("debt-amount")),product=val("debt-product");
+  var deliverer=val("debt-deliverer"),repay=val("debt-repay"),note=val("debt-note");
+  if(!customer||isNaN(amount)){
+    showResult("debt-result","warn","⚠️ 请填写客户名称和欠款金额");
+    return;
+  }
+  var list=LS("debts",[]);
+  list.push({id:Date.now(),customer,amount,product,deliverer,repay,note,paid:false,time:Date.now()});
+  LSset("debts",list);
+  setVal("debt-customer","");setVal("debt-amount","");setVal("debt-product","");setVal("debt-deliverer","");setVal("debt-repay","");setVal("debt-note","");
+  showResult("debt-result","ok","✅ 欠账已登记");
+  renderDebt();
+}
+
+function delDebt(id){
+  var list=LS("debts",[]);
+  list=list.filter(x=>x.id!==id);
+  LSset("debts",list);
+  renderDebt();
+}
+
+function togglePaid(id){
+  var list=LS("debts",[]);
+  var item=list.find(x=>x.id===id);
+  if(item){
+    item.paid=!item.paid;
+    LSset("debts",list);
+    renderDebt();
+  }
+}
+
+function renderDebt(){
+  var list=LS("debts",[]);
+  var el=document.getElementById("debt-list");
+  if(!el)return;
+  if(list.length===0){el.innerHTML='<div class="empty-tip">暂无欠账记录</div>';return}
+  list.sort((a,b)=>b.id-a.id);
+  var totalUnpaid=list.filter(x=>!x.paid).reduce((s,x)=>s+x.amount,0);
+  var h='<div style="background:var(--accent);border-radius:12px;padding:10px;margin-bottom:10px;text-align:center;font-size:16px;font-weight:700;color:var(--warn)">未还总额：'+totalUnpaid.toFixed(2)+' 元</div>';
+  list.forEach(x=>{
+    h+='<div class="inv-card" style="border-left:4px solid '+(x.paid?'var(--ok)':'var(--warn)')+'">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
+    h+='<div class="inv-name">'+esc(x.customer)+'</div>';
+    h+='<div style="font-size:18px;font-weight:700;color:'+(x.paid?'var(--ok)':'var(--warn)')+'">'+x.amount+'元</div>';
+    h+='</div>';
+    if(x.product)h+='<div class="inv-row"><span>产品</span><span>'+esc(x.product)+'</span></div>';
+    if(x.deliverer)h+='<div class="inv-row"><span>送货人</span><span>'+esc(x.deliverer)+'</span></div>';
+    if(x.repay)h+='<div class="inv-row"><span>还款日</span><span>'+esc(x.repay)+'</span></div>';
+    if(x.note)h+='<div class="inv-row"><span>备注</span><span>'+esc(x.note)+'</span></div>';
+    h+='<div class="inv-row"><span>状态</span><span>'+(x.paid?'<span style="color:var(--ok)">✓已还</span>':'<span style="color:var(--warn)">未还</span>')+'</span></div>';
+    h+='<div style="display:flex;gap:6px;margin-top:8px">';
+    h+='<button class="btn-sm" style="background:'+(x.paid?'var(--border)':'var(--ok)')+';color:'+(x.paid?'var(--text)':'#fff')+';flex:1;padding:7px;font-size:13px" onclick="togglePaid('+x.id+')">'+(x.paid?'撤销已还':'标记已还')+'</button>';
+    h+='<button class="btn-sm row-del" style="flex:1;padding:7px;font-size:13px" onclick="delDebt('+x.id+')">删除</button>';
+    h+='</div></div>';
+  });
+  el.innerHTML=h;
+}
+
+// ===== 喝水提醒 =====
+function todayKey(){return new Date().toISOString().slice(0,10)}
+
+function waterAdd(delta){
+  var data=LS("waterData",{});
+  var today=todayKey();
+  if(!data[today])data[today]=0;
+  data[today]=Math.max(0,data[today]+delta);
+  LSset("waterData",data);
+  renderWater();
+  if(delta>0){
+    var res=document.getElementById("water-result");
+    if(res){
+      res.className="result show ok";
+      res.textContent="✅ 已记录！今日"+data[today]+"杯"+(data[today]>=8?" 🎉达成目标！":"");
+    }
+  }
+}
+
+function waterReset(){
+  var data=LS("waterData",{});
+  var today=todayKey();
+  data[today]=0;
+  LSset("waterData",data);
+  renderWater();
+}
+
+function setWaterReminder(){
+  var hours=parseFloat(val("water-interval"))||2;
+  showResult("water-result","ok","✅ 已设置每"+hours+"小时提醒一次喝水");
+  // 实际提醒需要通知权限，这里仅记录设置
+  LSset("waterInterval",hours);
+}
+
+function renderWater(){
+  var data=LS("waterData",{});
+  var today=todayKey();
+  var cups=data[today]||0;
+  var status=document.getElementById("water-status");
+  if(status){
+    var pct=Math.min(100,cups/8*100);
+    status.innerHTML='今日已喝 <span style="color:var(--pri);font-size:24px">'+cups+'</span> 杯<br>';
+    status.innerHTML+='<div style="background:var(--border);border-radius:10px;height:12px;margin-top:8px;overflow:hidden"><div style="background:var(--pri);height:100%;width:'+pct+'%;border-radius:10px;transition:width .3s"></div></div>';
+    status.innerHTML+='<div style="font-size:12px;color:var(--muted);margin-top:4px">'+pct.toFixed(0)+'% / 目标8杯</div>';
+  }
+  // 本周记录
+  var weekEl=document.getElementById("water-week");
+  if(weekEl){
+    var h='<table class="data-table"><thead><tr><th>日期</th><th>杯数</th><th>状态</th></tr></thead><tbody>';
+    for(var i=6;i>=0;i--){
+      var d=new Date();
+      d.setDate(d.getDate()-i);
+      var dk=d.toISOString().slice(0,10);
+      var c=data[dk]||0;
+      var st=c>=8?'<span style="color:var(--ok)">✓达标</span>':(c>0?'<span style="color:var(--warn)">'+c+'/8</span>':'<span style="color:var(--muted)">-</span>');
+      h+='<tr><td>'+dk+'</td><td>'+c+'</td><td>'+st+'</td></tr>';
+    }
+    h+='</tbody></table>';
+    weekEl.innerHTML=h;
+  }
+}
+
+// ===== AD滴剂 =====
+function babyCheck(){
+  var data=LS("babyData",{});
+  var today=todayKey();
+  data[today]={done:true,time:Date.now()};
+  LSset("babyData",data);
+  renderBaby();
+  var res=document.getElementById("baby-result");
+  if(res){
+    res.className="result show ok";
+    res.textContent="✅ 今日AD滴剂已打卡！";
+  }
+}
+
+function babyUndo(){
+  var data=LS("babyData",{});
+  var today=todayKey();
+  delete data[today];
+  LSset("babyData",data);
+  renderBaby();
+}
+
+function renderBaby(){
+  var data=LS("babyData",{});
+  var today=todayKey();
+  var done=data[today]&&data[today].done;
+  var status=document.getElementById("baby-status");
+  if(status){
+    status.innerHTML=done
+      ?'今日已打卡 <span style="color:var(--ok)">✓</span><br><span style="font-size:12px;color:var(--muted)">'+new Date(data[today].time).toLocaleTimeString()+'</span>'
+      :'今日<span style="color:var(--warn)">未打卡</span>';
+  }
+  // 本月记录
+  var monthEl=document.getElementById("baby-month");
+  if(monthEl){
+    var now=new Date();
+    var y=now.getFullYear(),m=now.getMonth();
+    var daysInMonth=new Date(y,m+1,0).getDate();
+    var checked=0;
+    var h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px">';
+    for(var d=1;d<=daysInMonth;d++){
+      var dk=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var isDone=data[dk]&&data[dk].done;
+      if(isDone)checked++;
+      var isToday=dk===today;
+      h+='<div style="text-align:center;padding:6px 2px;border-radius:8px;font-size:12px;'+(isDone?'background:var(--ok);color:#fff':(isToday?'background:var(--pri);color:#5a4a4a':'background:var(--accent);color:var(--muted)'))+'">'+d+'</div>';
+    }
+    h+='</div>';
+    h+='<div style="text-align:center;margin-top:10px;font-size:14px;color:var(--pri2);font-weight:600">本月已打卡 '+checked+' / '+daysInMonth+' 天</div>';
+    monthEl.innerHTML=h;
+  }
+}
+
+// ===== 首页仪表盘 =====
+function updateDashboard(){
+  var orders=LS("orders",[]);
+  var now=new Date();
+  var ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var monthOrders=orders.filter(o=>o.date&&o.date.startsWith(ym));
+  var revenue=monthOrders.reduce((s,o)=>s+(o.total||0),0);
+
+  var prices=LS("prices",[]);
+  var inventory=LS("inventory",[]);
+  var debts=LS("debts",[]);
+  var unpaidDebt=debts.filter(d=>!d.paid).reduce((s,d)=>s+d.amount,0);
+
+  var waterData=LS("waterData",{});
+  var todayCups=waterData[todayKey()]||0;
+
+  setText("dash-orders",monthOrders.length);
+  setText("dash-revenue","¥"+revenue.toFixed(0));
+  setText("dash-products",prices.length);
+  setText("dash-inventory",inventory.length);
+  setText("dash-debt",unpaidDebt>0?"¥"+unpaidDebt.toFixed(0):"0");
+  var dw=document.getElementById("dash-water");
+  if(dw)dw.textContent=todayCups>=8?"✅":"💧";
+}
+
+// ===== 工具函数 =====
+function val(id){var el=document.getElementById(id);return el?el.value:""}
+function setVal(id,v){var el=document.getElementById(id);if(el)el.value=v}
+function setText(id,t){var el=document.getElementById(id);if(el)el.textContent=t}
+function showResult(id,type,text){var el=document.getElementById(id);if(el){el.className="result show "+type;el.textContent=text}}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+// ===== 方管价格表 =====
+function fgData(){
+  var d=LS("fgPrice",null);
+  if(!d){LSset("fgPrice",FG_DEFAULT);return FG_DEFAULT}
+  return d;
+}
+function fgSave(d){
+  // 保存当前状态到历史栈（最多20步）
+  var cur=LS("fgPrice",null);
+  var hist=LS("fgHist",[]);
+  if(cur){hist.push(cur);if(hist.length>20)hist.shift()}
+  LSset("fgHist",hist);
+  LSset("fgPrice",d);
+}
+function undoLast(){
+  var hist=LS("fgHist",[]);
+  if(hist.length===0){alert("没有可撤回的操作");return}
+  var prev=hist.pop();
+  LSset("fgHist",hist);
+  LSset("fgPrice",prev);
+  renderFgPrice();
+  // 提示
+  var tip=document.createElement("div");
+  tip.style.cssText="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--warn);color:#fff;padding:8px 20px;border-radius:10px;font-size:14px;z-index:999";
+  tip.textContent="↩ 已撤回上一步";
+  document.body.appendChild(tip);
+  setTimeout(function(){tip.remove()},1200);
+}
+
+function addFgSpec(){
+  var spec=val("fg-new-spec").trim();
+  var real=val("fg-new-real").trim();
+  var profit=val("fg-new-profit").trim();
+  if(!spec){showResult("fg-add-result","warn","⚠️ 请填写规格");return}
+  var d=fgData();
+  if(d.find(x=>x.spec===spec)){showResult("fg-add-result","warn","⚠️ 规格已存在");return}
+  d.push({id:Date.now(),spec,real,profit,rows:[]});
+  fgSave(d);
+  setVal("fg-new-spec","");setVal("fg-new-real","");setVal("fg-new-profit","");
+  showResult("fg-add-result","ok","✅ 已新增 "+spec);
+  renderFgPrice();
+}
+
+function delFgSpec(id){
+  if(!confirm("确定删除该规格？"))return;
+  var d=fgData().filter(x=>x.id!==id);
+  fgSave(d);renderFgPrice();
+}
+
+function toggleFgEdit(id){
+  var el=document.getElementById("fg-edit-"+id);
+  if(el)el.style.display=el.style.display==="none"?"block":"none";
+}
+
+function addFgRow(id){
+  var thick=parseFloat(val("fg-thick-"+id));
+  var cost=parseFloat(val("fg-cost-"+id));
+  var sell=parseFloat(val("fg-sell-"+id));
+  if(isNaN(thick)||isNaN(cost)||isNaN(sell)){
+    alert("请填写厚度、进价和卖价");return;
+  }
+  var d=fgData();
+  var item=d.find(x=>x.id===id);
+  if(item){
+    item.rows.push({thick,cost,sell});
+    item.rows.sort((a,b)=>a.thick-b.thick);
+    fgSave(d);renderFgPrice();
+  }
+}
+
+function delFgRow(sid,idx){
+  var d=fgData();
+  var item=d.find(x=>x.id===sid);
+  if(item){
+    item.rows.splice(idx,1);
+    fgSave(d);renderFgPrice();
+  }
+}
+
+function updateFgSpec(id){
+  var d=fgData();
+  var item=d.find(x=>x.id===id);
+  if(!item)return;
+  item.spec=val("fg-edit-spec-"+id).trim()||item.spec;
+  item.real=val("fg-edit-real-"+id).trim();
+  item.profit=val("fg-edit-profit-"+id).trim();
+  fgSave(d);
+  alert("✅ 已保存");
+  renderFgPrice();
+}
+
+function renderFgPrice(){
+  var d=fgData();
+  var q=(val("fg-search")||"").trim().toLowerCase();
+  // 搜索时 * 和 × 互通
+  q=q.replace(/\*/g,"×");
+  var el=document.getElementById("fg-list");
+  if(!el)return;
+  if(d.length===0){el.innerHTML='<div class="empty-tip">暂无规格，点击上方「新增规格」开始添加</div>';return}
+  var h='';
+  var matched=0;
+  d.forEach(item=>{
+    var match=true;
+    if(q){
+      var haystack=(item.spec+" "+item.real+" "+item.rows.map(r=>r.thick).join(" ")).toLowerCase();
+      // 同样把 haystack 里的 * 换成 ×
+      haystack=haystack.replace(/\*/g,"×");
+      match=haystack.indexOf(q)>=0;
+    }
+    if(!match)return;
+    matched++;
+    h+='<div class="fg-spec">';
+    // 规格、实际、利润 — 紧凑布局
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-bottom:10px;align-items:end">';
+    h+='<div><label style="font-size:11px;color:var(--muted)">规格</label><input type="text" value="'+esc(item.spec)+'" oninput="fgInline('+item.id+',\'spec\',this.value)" style="font-weight:700;font-size:14px;color:var(--pri2);padding:5px 8px;border:2px solid var(--pri);border-radius:8px;width:100%"></div>';
+    h+='<div><label style="font-size:11px;color:var(--muted)">实际</label><input type="text" value="'+esc(item.real||"")+'" oninput="fgInline('+item.id+',\'real\',this.value)" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:100%"></div>';
+    h+='<div><label style="font-size:11px;color:var(--muted)">利润</label><input type="text" value="'+esc(item.profit||"")+'" oninput="fgInline('+item.id+',\'profit\',this.value)" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:100%"></div>';
+    h+='<button class="btn-sm row-del" style="height:32px" onclick="delFgSpec('+item.id+')">删</button>';
+    h+='</div>';
+
+    // 厚度行表头
+    h+='<div class="fg-thead">';
+    h+='<div>厚度</div><div>进价</div><div class="sell-h">卖价</div><div>操作</div></div>';
+
+    // 每个厚度行
+    if(item.rows.length===0){
+      h+='<div class="empty-tip" style="padding:8px">暂无厚度</div>';
+    }
+    item.rows.forEach((r,ri)=>{
+      h+='<div class="fg-trow">';
+      h+='<input type="number" step="any" value="'+r.thick+'" oninput="fgRowInline('+item.id+','+ri+',\'thick\',this.value)">';
+      h+='<input type="number" step="any" value="'+r.cost+'" oninput="fgRowInline('+item.id+','+ri+',\'cost\',this.value)" class="cost-inp">';
+      h+='<input type="number" step="any" value="'+r.sell+'" oninput="fgRowInline('+item.id+','+ri+',\'sell\',this.value)" class="sell-inp">';
+      h+='<button class="btn-sm row-del" onclick="delFgRow('+item.id+','+ri+')">×</button>';
+      h+='</div>';
+    });
+    // ➕ 添加新厚度行（默认隐藏，点➕显示）
+    h+='<div id="fg-addrow-'+item.id+'" style="display:none;margin-top:4px">';
+    h+='<div class="fg-trow">';
+    h+='<input type="number" step="any" id="fg-thick-'+item.id+'">';
+    h+='<input type="number" step="any" id="fg-cost-'+item.id+'" class="cost-inp">';
+    h+='<input type="number" step="any" id="fg-sell-'+item.id+'" class="sell-inp">';
+    h+='<button class="btn-sm" style="background:var(--ok);color:#fff;font-size:12px" onclick="addFgRow('+item.id+')">✓</button>';
+    h+='</div></div>';
+    h+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;width:100%;margin-top:4px;font-size:13px;padding:5px" onclick="fgShowAddRow('+item.id+')">➕ 添加</button>';
+    h+='</div>';
+  });
+  if(matched===0){
+    h='<div class="empty-tip">没有找到「'+esc(q)+'」相关规格</div>';
+  }
+  el.innerHTML=h;
+}
+
+// 内联编辑 — 用 id 查找
+function fgInline(id,field,v){
+  var d=fgData();
+  var item=d.find(x=>x.id===id);
+  if(item){item[field]=v;fgSave(d);}
+}
+function fgRowInline(id,ri,field,v){
+  var d=fgData();
+  var item=d.find(x=>x.id===id);
+  if(item&&item.rows[ri]){
+    item.rows[ri][field]=parseFloat(v)||0;
+    fgSave(d);
+  }
+}
+function fgShowAddRow(id){
+  var el=document.getElementById("fg-addrow-"+id);
+  if(el){
+    el.style.display=el.style.display==="none"?"block":"none";
+    if(el.style.display==="block"){
+      var t=document.getElementById("fg-thick-"+id);
+      if(t)t.focus();
+    }
+  }
+}
+// 按索引删除规格
+// ===== 保存全部 =====
+
+function saveAll(){
+  // 数据已实时存入localStorage，这里做一次确认保存
+  var data={
+    prices:LS("prices",[]),
+    fgPrice:LS("fgPrice",null),
+    fgHist:LS("fgHist",[]),
+    incomingPrice:LS("incomingPrice_v3",null),
+    incomingLog:LS("incomingLog",[]),
+    quoteItems:LS("quoteItems",[]),
+    quoteHistory:LS("quoteHistory",[]),
+    orders:LS("orders",[]),
+    stocks:LS("stocks",[]),
+    inventory:LS("inventory",[]),
+    debts:LS("debts",[]),
+    waterData:LS("waterData",{}),
+    waterInterval:LS("waterInterval",2),
+    babyData:LS("babyData",{})
+  };
+  LSset("backup",data);
+  LSset("lastSave",Date.now());
+  // 显示提示
+  var tip=document.createElement("div");
+  tip.style.cssText="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 24px;border-radius:12px;font-size:14px;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.2)";
+  tip.textContent="✅ 全部数据已保存";
+  document.body.appendChild(tip);
+  setTimeout(function(){tip.remove()},1500);
+}
+
+// ===== 初始化 =====
+buildHTML();
+goSection("home");
+</script>
+</body>
+</html>
