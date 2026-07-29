@@ -350,7 +350,8 @@ var mainSections=[
   {id:"incoming",name:"🚚 来货"},
   {id:"inventory",name:"📦 库存管理"},
   {id:"water",name:"💧 喝水提醒"},
-  {id:"baby",name:"🍼 AD滴剂"}
+  {id:"baby",name:"🍼 AD滴剂"},
+  {id:"backup",name:"💾 备份"}
 ];
 
 // 方管价格表数据（可增删改）
@@ -619,6 +620,26 @@ function buildHTML(){
   mh+='• 连续服用不要中断，按医嘱执行<br>';
   mh+='• 如遗忘当天未补，次日正常继续即可';
   mh+='</div></div>';
+  mh+='</div>';
+
+  // 备份
+  mh+='<div class="page" id="page-backup">';
+  mh+='<h2>💾 数据备份</h2>';
+  mh+='<div class="calc"><h3>📤 导出备份</h3>';
+  mh+='<p style="font-size:13px;color:var(--muted);margin-bottom:8px">把所有数据（原料价、方管价格、订单、欠账、库存等）导出为一个文件</p>';
+  mh+='<button class="btn btn-calc" onclick="exportBackup()">📥 下载备份文件</button>';
+  mh+='</div>';
+  mh+='<div class="calc"><h3>📥 恢复备份</h3>';
+  mh+='<p style="font-size:13px;color:var(--muted);margin-bottom:8px">选择之前导出的备份文件，恢复所有数据（会覆盖当前数据）</p>';
+  mh+='<button class="btn btn-calc" onclick="importBackup()">📂 选择备份文件</button>';
+  mh+='</div>';
+  mh+='<div class="calc"><h3>💡 提示</h3>';
+  mh+='<p style="font-size:13px;line-height:1.8;color:var(--muted)">';
+  mh+='• 建议每周导出一次备份<br>';
+  mh+='• 备份文件保存在手机下载目录<br>';
+  mh+='• 换手机时用备份文件恢复即可<br>';
+  mh+='• 所有数据仅存手机本地，不上传服务器';
+  mh+='</p></div>';
   mh+='</div>';
 
   main.innerHTML=mh;
@@ -1660,6 +1681,81 @@ function saveAll(){
   tip.textContent="✅ 全部数据已保存";
   document.body.appendChild(tip);
   setTimeout(function(){tip.remove()},1500);
+}
+
+// ===== 备份 =====
+function exportBackup(){
+  var data={
+    prices:LS("prices",[]),
+    fgPrice:LS("fgPrice",null),
+    fgHist:LS("fgHist",[]),
+    incomingPrice:LS("incomingPrice_v3",null),
+    incomingLog:LS("incomingLog",[]),
+    quoteItems:LS("quoteItems",[]),
+    quoteHistory:LS("quoteHistory",[]),
+    orders:LS("orders",[]),
+    stocks:LS("stocks",[]),
+    inventory:LS("inventory",[]),
+    debts:LS("debts",[]),
+    waterData:LS("waterData",{}),
+    waterInterval:LS("waterInterval",2),
+    babyData:LS("babyData",{}),
+    exportTime:new Date().toISOString()
+  };
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  var ts=new Date().toISOString().slice(0,10);
+  a.download="gulu-backup-"+ts+".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  var tip=document.createElement("div");
+  tip.style.cssText="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 24px;border-radius:12px;font-size:14px;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.2)";
+  tip.textContent="✅ 备份文件已下载";
+  document.body.appendChild(tip);
+  setTimeout(function(){tip.remove()},1500);
+}
+
+function importBackup(){
+  var input=document.createElement("input");
+  input.type="file";
+  input.accept=".json";
+  input.onchange=function(e){
+    var file=e.target.files[0];
+    if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      try{
+        var data=JSON.parse(ev.target.result);
+        var keys={
+          prices:"prices",fgPrice:"fgPrice",fgHist:"fgHist",
+          incomingPrice:"incomingPrice_v3",incomingLog:"incomingLog",
+          quoteItems:"quoteItems",quoteHistory:"quoteHistory",
+          orders:"orders",stocks:"stocks",inventory:"inventory",
+          debts:"debts",waterData:"waterData",waterInterval:"waterInterval",
+          babyData:"babyData"
+        };
+        var count=0;
+        for(var k in keys){
+          if(data[k]!==undefined){
+            LSset(keys[k],data[k]);
+            count++;
+          }
+        }
+        LSset("lastRestore",Date.now());
+        var tip=document.createElement("div");
+        tip.style.cssText="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 24px;border-radius:12px;font-size:14px;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.2)";
+        tip.textContent="✅ 已恢复 "+count+" 项数据，请刷新页面";
+        document.body.appendChild(tip);
+        setTimeout(function(){location.reload()},1500);
+      }catch(e){
+        alert("❌ 备份文件格式错误");
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
 }
 
 // ===== 初始化 =====
