@@ -345,12 +345,14 @@ var mainSections=[
   {id:"fgprice",name:"📊 方管价格表"},
   {id:"quote",name:"📋 客户报价单"},
   {id:"orders",name:"👛 订单台账"},
+  {id:"demand",name:"📦 要货"},
   {id:"debt",name:"⚠️ 客户欠账"},
-  {id:"stock",name:"🛒 进货"},
-  {id:"incoming",name:"🚚 来货"},
-  {id:"inventory",name:"📦 库存管理"},
+  {id:"stock",name:"🛒 来货"},
+  {id:"incoming",name:"🚚 进货"},
+  {id:"inventory",name:"📋 库存管理"},
   {id:"water",name:"💧 喝水提醒"},
   {id:"baby",name:"🍼 AD滴剂"},
+  {id:"period",name:"🌸 姨妈期"},
   {id:"backup",name:"💾 备份"}
 ];
 
@@ -522,6 +524,35 @@ function buildHTML(){
   mh+='<div class="calc"><h3>订单列表</h3><div id="order-list"></div></div>';
   mh+='</div>';
 
+  // 要货
+  mh+='<div class="page" id="page-demand">';
+  mh+='<h2>📦 要货登记</h2>';
+  mh+='<div class="calc"><h3>新增要货</h3>';
+  mh+='<div class="field"><label>客户名称</label><input type="text" id="dm-customer" placeholder="如：李总"></div>';
+  mh+='<div class="field"><label>要货来源</label><input type="text" id="dm-source" placeholder="如：老李介绍/微信群"></div>';
+  mh+='<div class="field"><label>米数</label><input type="number" step="any" id="dm-meters" placeholder="0" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>规格</label><input type="text" id="dm-spec" placeholder="如：3×5 1.2厚"></div>';
+  mh+='<div class="field"><label>支数</label><input type="number" step="any" id="dm-count" placeholder="0" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>单价类型</label><select id="dm-pricetype"><option value="支价">支价</option><option value="吨价">吨价</option></select></div>';
+  mh+='<div class="field"><label>单价（元）</label><input type="number" step="any" id="dm-price" placeholder="0" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>总价（元）</label><input type="number" step="any" id="dm-total" placeholder="自动计算/可手动改"></div>';
+  mh+='<div class="field"><label>加价区间</label><input type="text" id="dm-pricerange" placeholder="如：2~3元"></div>';
+  mh+='<div class="field"><label>备注</label><input type="text" id="dm-note" placeholder="备注"></div>';
+  mh+='<h3 style="margin-top:10px">🧮 公式栏</h3>';
+  mh+='<p style="font-size:12px;color:var(--muted);margin-bottom:6px">输入公式如"支数*单价"或"米数*支数*单价"，系统自动代入数值计算。可用字段：米数、支数、单价</p>';
+  mh+='<div id="dm-formulas"></div>';
+  mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;margin-top:4px" onclick="addDemandFormula()">➕ 添加公式</button>';
+  mh+='<h3 style="margin-top:10px">📋 自定义字段</h3>';
+  mh+='<div id="dm-customfields"></div>';
+  mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;margin-top:4px" onclick="addDemandField()">➕ 添加字段</button>';
+  mh+='<div style="height:10px"></div>';
+  mh+='<button class="btn btn-calc" onclick="addDemand()">保存要货记录</button>';
+  mh+='<div class="result" id="dm-result"></div></div>';
+  mh+='<div class="calc"><h3>🔍 搜索</h3>';
+  mh+='<div class="field"><input type="text" id="dm-search" placeholder="搜客户名、规格..." oninput="renderDemands()"></div></div>';
+  mh+='<div class="calc"><h3>要货列表</h3><div id="dm-list"></div></div>';
+  mh+='</div>';
+
   // 进货记录
   mh+='<div class="page" id="page-stock">';
   mh+='<h2>🚚 来货登记</h2>';
@@ -622,6 +653,21 @@ function buildHTML(){
   mh+='</div></div>';
   mh+='</div>';
 
+  // 姨妈期
+  mh+='<div class="page" id="page-period">';
+  mh+='<h2>🌸 姨妈期计算</h2>';
+  mh+='<div class="calc"><h3>📝 输入信息</h3>';
+  mh+='<div class="field"><label>最近一次月经开始日期</label><input type="date" id="period-last"></div>';
+  mh+='<div class="field"><label>月经周期（天）</label><input type="number" id="period-cycle" value="28"></div>';
+  mh+='<div class="field"><label>经期天数</label><input type="number" id="period-days" value="5"></div>';
+  mh+='<button class="btn btn-calc" onclick="calcPeriod()">🌸 计算</button>';
+  mh+='<button class="btn-sm" style="background:var(--pri2);color:#fff;margin-top:4px;width:100%" onclick="savePeriodRecord()">💾 记录本次月经</button>';
+  mh+='</div>';
+  mh+='<div class="calc" id="period-result-area" style="display:none"><h3>📊 计算结果</h3><div id="period-result"></div></div>';
+  mh+='<div class="calc" id="period-status-area" style="display:none"><h3>📌 今日状态</h3><div id="period-status"></div></div>';
+  mh+='<div class="calc"><h3>📅 历史记录</h3><div id="period-history"></div></div>';
+  mh+='</div>';
+
   // 备份
   mh+='<div class="page" id="page-backup">';
   mh+='<h2>💾 数据备份</h2>';
@@ -695,12 +741,14 @@ function goSection(id){
   if(id==="fgprice")renderFgPrice();
   if(id==="quote")renderQuote();
   if(id==="orders")renderOrders();
+  if(id==="demand")renderDemands();
   if(id==="stock")renderIncomingLog();
   if(id==="incoming")renderIncoming();
   if(id==="inventory")renderInventory();
   if(id==="debt")renderDebt();
   if(id==="water")renderWater();
   if(id==="baby")renderBaby();
+  if(id==="period")renderPeriod();
 
   window.scrollTo(0,0);
 }
@@ -1653,6 +1701,316 @@ function fgShowAddRow(id){
   }
 }
 // 按索引删除规格
+// ===== 姨妈期计算 =====
+
+function calcPeriod(){
+  var last=val("period-last");
+  var cycle=parseInt(val("period-cycle"))||28;
+  var days=parseInt(val("period-days"))||5;
+  if(!last){
+    alert("请先选择最近一次月经开始日期");
+    return;
+  }
+  var lastDate=new Date(last+"T00:00:00");
+  var nextPeriod=new Date(lastDate);
+  nextPeriod.setDate(nextPeriod.getDate()+cycle);
+  var ovulation=new Date(nextPeriod);
+  ovulation.setDate(ovulation.getDate()-14);
+  var fertileStart=new Date(ovulation);
+  fertileStart.setDate(fertileStart.getDate()-5);
+  var fertileEnd=new Date(ovulation);
+  fertileEnd.setDate(fertileEnd.getDate()+4);
+  var today=new Date();
+  today.setHours(0,0,0,0);
+  var nextNext=new Date(nextPeriod);
+  nextNext.setDate(nextNext.getDate()+cycle);
+
+  var fmt=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  var weekday=["日","一","二","三","四","五","六"];
+
+  // 今日状态
+  var statusText="",statusColor="",statusBg="";
+  if(today>=lastDate&&today<new Date(lastDate.getTime()+days*86400000)){
+    statusText="🔴 月经期（第"+((today-lastDate)/86400000+1|0)+"天）";
+    statusColor="#e74c3c";statusBg="#fde8e8";
+  }else if(today>=fertileStart&&today<=fertileEnd){
+    if(today.getTime()===ovulation.getTime()){
+      statusText="🌸 排卵日（易孕高峰）";
+      statusColor="#e84393";statusBg="#fdf0f5";
+    }else{
+      statusText="🟠 易孕期（备孕黄金期）";
+      statusColor="#e67e22";statusBg="#fef5e7";
+    }
+  }else{
+    statusText="🟢 安全期（避孕期）";
+    statusColor="#27ae60";statusBg="#e8f8f0";
+  }
+
+  var h='';
+  h+='<div style="display:grid;gap:8px;font-size:14px">';
+  h+='<div style="background:var(--accent);padding:10px 14px;border-radius:10px"><b>下次月经预计：</b>'+fmt(nextPeriod)+'（周'+weekday[nextPeriod.getDay()]+'）</div>';
+  h+='<div style="background:#fdf0f5;padding:10px 14px;border-radius:10px"><b>排卵期：</b>'+fmt(ovulation)+'（周'+weekday[ovulation.getDay()]+'）</div>';
+  h+='<div style="background:#fef5e7;padding:10px 14px;border-radius:10px"><b>易孕期：</b>'+fmt(fertileStart)+' ~ '+fmt(fertileEnd)+'</div>';
+  h+='<div style="background:#e8f5e9;padding:10px 14px;border-radius:10px"><b>安全期：</b>'+fmt(new Date(lastDate.getTime()+days*86400000))+' ~ '+fmt(new Date(fertileStart.getTime()-86400000))+'</div>';
+  h+='<div style="background:#e8f5e9;padding:10px 14px;border-radius:10px"><b>安全期：</b>'+fmt(new Date(fertileEnd.getTime()+86400000))+' ~ '+fmt(new Date(nextPeriod.getTime()-86400000))+'</div>';
+  h+='</div>';
+  setText("period-result",h);
+  document.getElementById("period-result-area").style.display="block";
+
+  var sh='<div style="background:'+statusBg+';color:'+statusColor+';padding:14px;border-radius:12px;font-size:18px;font-weight:600;text-align:center">'+statusText+'</div>';
+  setText("period-status",sh);
+  document.getElementById("period-status-area").style.display="block";
+
+  // 保存当前周期数据
+  LSset("periodData",{lastDate:last,cycleDays:cycle,periodDays:days});
+}
+
+function savePeriodRecord(){
+  var data=LS("periodData",{});
+  if(!data.lastDate){alert("请先计算一次再记录");return}
+  var hist=LS("periodHistory",[]);
+  // 避免重复记录同一天
+  if(hist.some(function(r){return r.date===data.lastDate})){alert("该日期已记录过");return}
+  hist.push({date:data.lastDate,cycleDays:data.cycleDays,periodDays:data.periodDays,time:Date.now()});
+  LSset("periodHistory",hist);
+  renderPeriodHistory();
+  var tip=document.createElement("div");
+  tip.style.cssText="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 24px;border-radius:12px;font-size:14px;z-index:999";
+  tip.textContent="✅ 已记录";
+  document.body.appendChild(tip);
+  setTimeout(function(){tip.remove()},1200);
+}
+
+function renderPeriod(){
+  var data=LS("periodData",{});
+  if(data.lastDate){
+    setVal("period-last",data.lastDate);
+    setVal("period-cycle",data.cycleDays||28);
+    setVal("period-days",data.periodDays||5);
+    calcPeriod();
+  }
+  renderPeriodHistory();
+}
+
+function renderPeriodHistory(){
+  var hist=LS("periodHistory",[]);
+  var el=document.getElementById("period-history");
+  if(!el)return;
+  hist.sort(function(a,b){return b.date.localeCompare(a.date)});
+  if(hist.length===0){
+    el.innerHTML='<div class="empty-tip">暂无历史记录</div>';
+    return;
+  }
+  var h='<div style="font-size:13px;line-height:1.8">';
+  hist.forEach(function(r,i){
+    h+='<div style="background:var(--accent);padding:8px 12px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">';
+    h+='<div><b>'+r.date+'</b> &nbsp;周期'+r.cycleDays+'天 / 经期'+r.periodDays+'天</div>';
+    h+='<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 8px" onclick="delPeriodRecord('+i+')">删除</button>';
+    h+='</div>';
+  });
+  // 计算平均周期
+  if(hist.length>=2){
+    var cycles=[];
+    for(var i=0;i<hist.length-1;i++){
+      var d1=new Date(hist[i+1].date+"T00:00:00");
+      var d2=new Date(hist[i].date+"T00:00:00");
+      cycles.push(Math.round((d1-d2)/86400000));
+    }
+    var avg=Math.round(cycles.reduce(function(a,b){return a+b},0)/cycles.length);
+    h+='<div style="text-align:center;color:var(--muted);margin-top:8px">📊 平均周期：'+avg+'天</div>';
+  }
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function delPeriodRecord(idx){
+  var hist=LS("periodHistory",[]);
+  hist.splice(idx,1);
+  LSset("periodHistory",hist);
+  renderPeriodHistory();
+}
+
+// ===== 要货登记 =====
+
+var demandFormulaIdx=0;
+var demandFieldIdx=0;
+
+function addDemandFormula(){
+  var el=document.getElementById("dm-formulas");
+  var row=document.createElement("div");
+  row.style.cssText="display:flex;gap:4px;margin-bottom:6px;align-items:center";
+  row.id="dm-formula-"+demandFormulaIdx;
+  row.innerHTML='<input type="text" placeholder="名称(如总价)" style="width:70px;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-fname">'+
+    '<input type="text" placeholder="公式(如 支数*单价)" style="flex:1;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-fval" oninput="calcDemandFormula(this)">'+
+    '<span class="dm-fres" style="min-width:60px;text-align:right;font-weight:600;color:var(--pri2);font-size:13px">= -</span>'+
+    '<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 6px" onclick="this.parentElement.remove()">✕</button>';
+  el.appendChild(row);
+  demandFormulaIdx++;
+}
+
+function calcDemandFormula(input){
+  var row=input.parentElement;
+  var formula=input.value.trim();
+  var resEl=row.querySelector(".dm-fres");
+  if(!formula){resEl.textContent="= -";return}
+  var meters=parseFloat(val("dm-meters"))||0;
+  var count=parseFloat(val("dm-count"))||0;
+  var price=parseFloat(val("dm-price"))||0;
+  try{
+    var expr=formula.replace(/米数/g,meters).replace(/支数/g,count).replace(/单价/g,price);
+    var result=eval(expr);
+    if(isNaN(result)){resEl.textContent="= 错误";return}
+    resEl.textContent="= "+result.toFixed(2);
+  }catch(e){
+    resEl.textContent="= 错误";
+  }
+}
+
+function calcDemandTotal(){
+  var count=parseFloat(val("dm-count"))||0;
+  var price=parseFloat(val("dm-price"))||0;
+  var total=count*price;
+  if(count>0&&price>0){
+    setVal("dm-total",total.toFixed(2));
+  }
+  // 同时刷新公式
+  document.querySelectorAll("#dm-formulas .dm-fval").forEach(function(el){
+    calcDemandFormula(el);
+  });
+}
+
+function addDemandField(){
+  var el=document.getElementById("dm-customfields");
+  var row=document.createElement("div");
+  row.style.cssText="display:flex;gap:4px;margin-bottom:6px";
+  row.id="dm-cf-"+demandFieldIdx;
+  row.innerHTML='<input type="text" placeholder="字段名" style="width:90px;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-cfn">'+
+    '<input type="text" placeholder="字段值" style="flex:1;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-cfv">'+
+    '<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 6px" onclick="this.parentElement.remove()">✕</button>';
+  el.appendChild(row);
+  demandFieldIdx++;
+}
+
+function addDemand(){
+  var customer=val("dm-customer").trim();
+  if(!customer){showResult("dm-result","err","请输入客户名称");return}
+  // 收集公式
+  var formulas=[];
+  document.querySelectorAll("#dm-formulas > div").forEach(function(row){
+    var fn=row.querySelector(".dm-fname").value.trim();
+    var fv=row.querySelector(".dm-fval").value.trim();
+    if(fn&&fv){
+      var resEl=row.querySelector(".dm-fres");
+      formulas.push({name:fn,formula:fv,result:resEl?resEl.textContent.replace("= ",""):""});
+    }
+  });
+  // 收集自定义字段
+  var customFields=[];
+  document.querySelectorAll("#dm-customfields > div").forEach(function(row){
+    var n=row.querySelector(".dm-cfn").value.trim();
+    var v=row.querySelector(".dm-cfv").value.trim();
+    if(n)customFields.push({name:n,value:v});
+  });
+  var list=LS("demands",[]);
+  list.push({
+    id:Date.now(),
+    customer:customer,
+    source:val("dm-source").trim(),
+    meters:parseFloat(val("dm-meters"))||0,
+    spec:val("dm-spec").trim(),
+    count:parseFloat(val("dm-count"))||0,
+    priceType:val("dm-pricetype"),
+    price:parseFloat(val("dm-price"))||0,
+    total:parseFloat(val("dm-total"))||0,
+    priceRange:val("dm-pricerange").trim(),
+    note:val("dm-note").trim(),
+    formulas:formulas,
+    customFields:customFields,
+    time:Date.now()
+  });
+  LSset("demands",list);
+  // 清空表单
+  ["dm-customer","dm-source","dm-meters","dm-spec","dm-count","dm-price","dm-total","dm-pricerange","dm-note"].forEach(function(id){setVal(id,"")});
+  document.getElementById("dm-formulas").innerHTML="";
+  document.getElementById("dm-customfields").innerHTML="";
+  showResult("dm-result","ok","✅ 要货记录已保存");
+  renderDemands();
+}
+
+function delDemand(id){
+  var list=LS("demands",[]);
+  list=list.filter(function(x){return x.id!==id});
+  LSset("demands",list);
+  renderDemands();
+}
+
+function demandInline(id,field,v){
+  var list=LS("demands",[]);
+  var item=list.find(function(x){return x.id===id});
+  if(item){
+    if(["meters","count","price","total"].indexOf(field)>=0){
+      item[field]=parseFloat(v)||0;
+    }else{
+      item[field]=v;
+    }
+    LSset("demands",list);
+  }
+}
+
+function renderDemands(){
+  var el=document.getElementById("dm-list");
+  if(!el)return;
+  var list=LS("demands",[]);
+  var q=(document.getElementById("dm-search")?document.getElementById("dm-search").value:"").trim().toLowerCase();
+  if(q){
+    list=list.filter(function(x){
+      return (x.customer&&x.customer.toLowerCase().indexOf(q)>=0)||(x.spec&&x.spec.toLowerCase().indexOf(q)>=0)||(x.source&&x.source.toLowerCase().indexOf(q)>=0);
+    });
+  }
+  list.sort(function(a,b){return b.time-a.time});
+  if(list.length===0){
+    el.innerHTML='<div class="empty-tip">暂无要货记录</div>';
+    return;
+  }
+  var h='';
+  list.forEach(function(r){
+    var d=new Date(r.time);
+    var ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    h+='<div class="calc" style="margin-bottom:8px">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
+    h+='<b style="font-size:15px;color:var(--pri2)">'+esc(r.customer)+'</b>';
+    h+='<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 8px" onclick="delDemand('+r.id+')">删除</button>';
+    h+='</div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">';
+    h+='<div>📍来源：<span contenteditable onblur="demandInline('+r.id+',\'source\',this.textContent)">'+esc(r.source)+'</span></div>';
+    h+='<div>📏米数：<span contenteditable onblur="demandInline('+r.id+',\'meters\',this.textContent)">'+r.meters+'</span></div>';
+    h+='<div>📐规格：<span contenteditable onblur="demandInline('+r.id+',\'spec\',this.textContent)">'+esc(r.spec)+'</span></div>';
+    h+='<div>🔢支数：<span contenteditable onblur="demandInline('+r.id+',\'count\',this.textContent)">'+r.count+'</span></div>';
+    h+='<div>💰'+esc(r.priceType)+'：<span contenteditable onblur="demandInline('+r.id+',\'price\',this.textContent)">'+r.price+'</span></div>';
+    h+='<div>💵总价：<span contenteditable onblur="demandInline('+r.id+',\'total\',this.textContent)">'+r.total+'</span></div>';
+    h+='<div>📈加价：<span contenteditable onblur="demandInline('+r.id+',\'priceRange\',this.textContent)">'+esc(r.priceRange)+'</span></div>';
+    h+='<div>📝备注：<span contenteditable onblur="demandInline('+r.id+',\'note\',this.textContent)">'+esc(r.note)+'</span></div>';
+    h+='</div>';
+    if(r.formulas&&r.formulas.length>0){
+      h+='<div style="margin-top:6px;background:var(--accent);border-radius:8px;padding:6px 10px;font-size:12px">';
+      r.formulas.forEach(function(f){
+        h+='<div><b>'+esc(f.name)+'</b>：'+esc(f.formula)+' = <span style="color:var(--pri2);font-weight:600">'+esc(f.result)+'</span></div>';
+      });
+      h+='</div>';
+    }
+    if(r.customFields&&r.customFields.length>0){
+      h+='<div style="margin-top:4px;font-size:12px;color:var(--muted)">';
+      r.customFields.forEach(function(cf){
+        h+='<span style="margin-right:10px">'+esc(cf.name)+'：'+esc(cf.value)+'</span>';
+      });
+      h+='</div>';
+    }
+    h+='<div style="text-align:right;font-size:11px;color:var(--muted);margin-top:4px">'+ds+'</div>';
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
 // ===== 保存全部 =====
 
 function saveAll(){
@@ -1671,7 +2029,10 @@ function saveAll(){
     debts:LS("debts",[]),
     waterData:LS("waterData",{}),
     waterInterval:LS("waterInterval",2),
-    babyData:LS("babyData",{})
+    babyData:LS("babyData",{}),
+    periodData:LS("periodData",{}),
+    periodHistory:LS("periodHistory",[]),
+    demands:LS("demands",[])
   };
   LSset("backup",data);
   LSset("lastSave",Date.now());
@@ -1700,6 +2061,9 @@ function exportBackup(){
     waterData:LS("waterData",{}),
     waterInterval:LS("waterInterval",2),
     babyData:LS("babyData",{}),
+    periodData:LS("periodData",{}),
+    periodHistory:LS("periodHistory",[]),
+    demands:LS("demands",[]),
     exportTime:new Date().toISOString()
   };
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -1734,7 +2098,8 @@ function importBackup(){
           quoteItems:"quoteItems",quoteHistory:"quoteHistory",
           orders:"orders",stocks:"stocks",inventory:"inventory",
           debts:"debts",waterData:"waterData",waterInterval:"waterInterval",
-          babyData:"babyData"
+          babyData:"babyData",periodData:"periodData",periodHistory:"periodHistory",
+          demands:"demands"
         };
         var count=0;
         for(var k in keys){
