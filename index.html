@@ -345,7 +345,7 @@ var mainSections=[
   {id:"fgprice",name:"📊 方管价格表"},
   {id:"quote",name:"📋 客户报价单"},
   {id:"orders",name:"👛 订单台账"},
-  {id:"demand",name:"📦 要货"},
+  {id:"demand",name:"📦 调货"},
   {id:"debt",name:"⚠️ 客户欠账"},
   {id:"stock",name:"🛒 来货"},
   {id:"incoming",name:"🚚 进货"},
@@ -524,33 +524,40 @@ function buildHTML(){
   mh+='<div class="calc"><h3>订单列表</h3><div id="order-list"></div></div>';
   mh+='</div>';
 
-  // 要货
+  // 调货
   mh+='<div class="page" id="page-demand">';
-  mh+='<h2>📦 要货登记</h2>';
-  mh+='<div class="calc"><h3>新增要货</h3>';
+  mh+='<h2>📦 调货登记</h2>';
+  mh+='<div class="calc"><h3>新增调货</h3>';
   mh+='<div class="field"><label>客户名称</label><input type="text" id="dm-customer" placeholder="如：李总"></div>';
-  mh+='<div class="field"><label>要货来源</label><input type="text" id="dm-source" placeholder="如：老李介绍/微信群"></div>';
-  mh+='<div class="field"><label>米数</label><input type="number" step="any" id="dm-meters" placeholder="0" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>调货来源</label><input type="text" id="dm-source" placeholder="如：老李介绍/微信群"></div>';
   mh+='<div class="field"><label>规格</label><input type="text" id="dm-spec" placeholder="如：3×5 1.2厚"></div>';
+  mh+='<div class="field"><label>米数</label><input type="number" step="any" id="dm-meters" placeholder="0"></div>';
   mh+='<div class="field"><label>支数</label><input type="number" step="any" id="dm-count" placeholder="0" oninput="calcDemandTotal()"></div>';
-  mh+='<div class="field"><label>单价类型</label><select id="dm-pricetype"><option value="支价">支价</option><option value="吨价">吨价</option></select></div>';
-  mh+='<div class="field"><label>单价（元）</label><input type="number" step="any" id="dm-price" placeholder="0" oninput="calcDemandTotal()"></div>';
-  mh+='<div class="field"><label>总价（元）</label><input type="number" step="any" id="dm-total" placeholder="自动计算/可手动改"></div>';
+  mh+='<h3 style="margin-top:10px">💰 价格信息</h3>';
+  mh+='<div class="field"><label>来货价（元/支）</label><input type="number" step="any" id="dm-cost" placeholder="如：130" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>卖价（元/支）</label><input type="number" step="any" id="dm-price" placeholder="如：140" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>加价（自动计算）</label><input type="text" id="dm-margin" placeholder="自动算" readonly style="background:var(--accent);font-weight:600"></div>';
   mh+='<div class="field"><label>加价区间</label><input type="text" id="dm-pricerange" placeholder="如：2~3元"></div>';
+  mh+='<div class="field"><label>税点（如1.1表示10个点）</label><input type="number" step="any" id="dm-tax" placeholder="如：1.1" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>含税卖价（自动计算）</label><input type="text" id="dm-taxprice" placeholder="自动算" readonly style="background:var(--accent);font-weight:600"></div>';
+  mh+='<div class="field"><label>运费（元）</label><input type="number" step="any" id="dm-freight" placeholder="如：100" oninput="calcDemandTotal()"></div>';
+  mh+='<div class="field"><label>拉货师傅</label><input type="text" id="dm-driver" placeholder="如：张师傅 138xxxx"></div>';
+  mh+='<h3 style="margin-top:10px">📊 自动计算结果</h3>';
+  mh+='<div id="dm-calc-result" style="background:var(--accent);border-radius:12px;padding:12px;font-size:14px;line-height:2;display:none"></div>';
   mh+='<div class="field"><label>备注</label><input type="text" id="dm-note" placeholder="备注"></div>';
-  mh+='<h3 style="margin-top:10px">🧮 公式栏</h3>';
-  mh+='<p style="font-size:12px;color:var(--muted);margin-bottom:6px">输入公式如"支数*单价"或"米数*支数*单价"，系统自动代入数值计算。可用字段：米数、支数、单价</p>';
+  mh+='<h3 style="margin-top:10px">🧮 自定义公式</h3>';
+  mh+='<p style="font-size:12px;color:var(--muted);margin-bottom:6px">可用字段：米数、支数、来货价、卖价、含税卖价、运费</p>';
   mh+='<div id="dm-formulas"></div>';
   mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;margin-top:4px" onclick="addDemandFormula()">➕ 添加公式</button>';
   mh+='<h3 style="margin-top:10px">📋 自定义字段</h3>';
   mh+='<div id="dm-customfields"></div>';
   mh+='<button class="btn-sm" style="background:var(--pri);color:#5a4a4a;margin-top:4px" onclick="addDemandField()">➕ 添加字段</button>';
   mh+='<div style="height:10px"></div>';
-  mh+='<button class="btn btn-calc" onclick="addDemand()">保存要货记录</button>';
+  mh+='<button class="btn btn-calc" onclick="addDemand()">保存调货记录</button>';
   mh+='<div class="result" id="dm-result"></div></div>';
   mh+='<div class="calc"><h3>🔍 搜索</h3>';
   mh+='<div class="field"><input type="text" id="dm-search" placeholder="搜客户名、规格..." oninput="renderDemands()"></div></div>';
-  mh+='<div class="calc"><h3>要货列表</h3><div id="dm-list"></div></div>';
+  mh+='<div class="calc"><h3>调货列表</h3><div id="dm-list"></div></div>';
   mh+='</div>';
 
   // 进货记录
@@ -1830,7 +1837,7 @@ function delPeriodRecord(idx){
   renderPeriodHistory();
 }
 
-// ===== 要货登记 =====
+// ===== 调货登记 =====
 
 var demandFormulaIdx=0;
 var demandFieldIdx=0;
@@ -1841,7 +1848,7 @@ function addDemandFormula(){
   row.style.cssText="display:flex;gap:4px;margin-bottom:6px;align-items:center";
   row.id="dm-formula-"+demandFormulaIdx;
   row.innerHTML='<input type="text" placeholder="名称(如总价)" style="width:70px;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-fname">'+
-    '<input type="text" placeholder="公式(如 支数*单价)" style="flex:1;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-fval" oninput="calcDemandFormula(this)">'+
+    '<input type="text" placeholder="公式(如 支数*含税卖价)" style="flex:1;padding:6px;border:2px solid var(--border);border-radius:8px;font-size:13px" class="dm-fval" oninput="calcDemandFormula(this)">'+
     '<span class="dm-fres" style="min-width:60px;text-align:right;font-weight:600;color:var(--pri2);font-size:13px">= -</span>'+
     '<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 6px" onclick="this.parentElement.remove()">✕</button>';
   el.appendChild(row);
@@ -1855,9 +1862,19 @@ function calcDemandFormula(input){
   if(!formula){resEl.textContent="= -";return}
   var meters=parseFloat(val("dm-meters"))||0;
   var count=parseFloat(val("dm-count"))||0;
+  var cost=parseFloat(val("dm-cost"))||0;
   var price=parseFloat(val("dm-price"))||0;
+  var tax=parseFloat(val("dm-tax"))||1;
+  var freight=parseFloat(val("dm-freight"))||0;
+  var taxPrice=price>0?(price*tax):0;
   try{
-    var expr=formula.replace(/米数/g,meters).replace(/支数/g,count).replace(/单价/g,price);
+    var expr=formula
+      .replace(/米数/g,meters)
+      .replace(/支数/g,count)
+      .replace(/来货价/g,cost)
+      .replace(/卖价/g,price)
+      .replace(/含税卖价/g,taxPrice)
+      .replace(/运费/g,freight);
     var result=eval(expr);
     if(isNaN(result)){resEl.textContent="= 错误";return}
     resEl.textContent="= "+result.toFixed(2);
@@ -1867,13 +1884,51 @@ function calcDemandFormula(input){
 }
 
 function calcDemandTotal(){
-  var count=parseFloat(val("dm-count"))||0;
+  var cost=parseFloat(val("dm-cost"))||0;
   var price=parseFloat(val("dm-price"))||0;
-  var total=count*price;
-  if(count>0&&price>0){
-    setVal("dm-total",total.toFixed(2));
+  var tax=parseFloat(val("dm-tax"))||1;
+  var freight=parseFloat(val("dm-freight"))||0;
+  var count=parseFloat(val("dm-count"))||0;
+  
+  // 加价 = 卖价 - 来货价
+  var margin=0;
+  if(cost>0&&price>0){margin=price-cost}
+  setVal("dm-margin",margin>0?margin.toFixed(2)+"元":"");
+  
+  // 含税卖价 = 卖价 × 税点
+  var taxPrice=0;
+  if(price>0&&tax>0){taxPrice=price*tax}
+  setVal("dm-taxprice",taxPrice>0?taxPrice.toFixed(2)+"元/支":"");
+  
+  // 计算结果区域
+  var resultEl=document.getElementById("dm-calc-result");
+  if(resultEl){
+    if(price>0&&count>0){
+      var h='';
+      h+='<div>💰 <b>来货价：</b>'+cost+' 元/支</div>';
+      h+='<div>💰 <b>卖价：</b>'+price+' 元/支</div>';
+      h+='<div>📈 <b>加价：</b>'+(margin>0?margin.toFixed(2):'0')+' 元/支</div>';
+      if(taxPrice>0){
+        h+='<div>📋 <b>含税卖价：</b>'+taxPrice.toFixed(2)+' 元/支</div>';
+        var totalNoFreight=taxPrice*count;
+        h+='<div>📦 <b>不含运费总价：</b>'+taxPrice.toFixed(2)+'×'+count+'='+totalNoFreight.toFixed(2)+' 元</div>';
+        if(freight>0){
+          var totalWithFreight=totalNoFreight+freight;
+          var avgPerItem=totalWithFreight/count;
+          h+='<div>🚚 <b>含运费总价：</b>'+totalNoFreight.toFixed(2)+'+'+freight+'='+totalWithFreight.toFixed(2)+' 元</div>';
+          h+='<div style="background:#fff;padding:8px;border-radius:8px;margin-top:4px;color:var(--pri2);font-size:16px;font-weight:700">💎 平均卖价：'+totalWithFreight.toFixed(2)+'÷'+count+'='+avgPerItem.toFixed(2)+' 元/支</div>';
+        }else{
+          h+='<div style="background:#fff;padding:8px;border-radius:8px;margin-top:4px;color:var(--pri2);font-size:16px;font-weight:700">💎 平均卖价：'+totalNoFreight.toFixed(2)+'÷'+count+'='+(totalNoFreight/count).toFixed(2)+' 元/支</div>';
+        }
+      }
+      resultEl.innerHTML=h;
+      resultEl.style.display="block";
+    }else{
+      resultEl.style.display="none";
+    }
   }
-  // 同时刷新公式
+  
+  // 刷新公式
   document.querySelectorAll("#dm-formulas .dm-fval").forEach(function(el){
     calcDemandFormula(el);
   });
@@ -1911,6 +1966,17 @@ function addDemand(){
     var v=row.querySelector(".dm-cfv").value.trim();
     if(n)customFields.push({name:n,value:v});
   });
+  var cost=parseFloat(val("dm-cost"))||0;
+  var price=parseFloat(val("dm-price"))||0;
+  var tax=parseFloat(val("dm-tax"))||1;
+  var freight=parseFloat(val("dm-freight"))||0;
+  var count=parseFloat(val("dm-count"))||0;
+  var margin=price-cost;
+  var taxPrice=price*tax;
+  var totalNoFreight=taxPrice*count;
+  var totalWithFreight=totalNoFreight+freight;
+  var avgPrice=count>0?(totalWithFreight/count):0;
+  
   var list=LS("demands",[]);
   list.push({
     id:Date.now(),
@@ -1918,10 +1984,17 @@ function addDemand(){
     source:val("dm-source").trim(),
     meters:parseFloat(val("dm-meters"))||0,
     spec:val("dm-spec").trim(),
-    count:parseFloat(val("dm-count"))||0,
-    priceType:val("dm-pricetype"),
-    price:parseFloat(val("dm-price"))||0,
-    total:parseFloat(val("dm-total"))||0,
+    count:count,
+    cost:cost,
+    price:price,
+    margin:margin,
+    tax:tax,
+    taxPrice:taxPrice,
+    freight:freight,
+    totalNoFreight:totalNoFreight,
+    totalWithFreight:totalWithFreight,
+    avgPrice:avgPrice,
+    driver:val("dm-driver").trim(),
     priceRange:val("dm-pricerange").trim(),
     note:val("dm-note").trim(),
     formulas:formulas,
@@ -1930,10 +2003,11 @@ function addDemand(){
   });
   LSset("demands",list);
   // 清空表单
-  ["dm-customer","dm-source","dm-meters","dm-spec","dm-count","dm-price","dm-total","dm-pricerange","dm-note"].forEach(function(id){setVal(id,"")});
+  ["dm-customer","dm-source","dm-meters","dm-spec","dm-count","dm-cost","dm-price","dm-margin","dm-tax","dm-taxprice","dm-freight","dm-driver","dm-pricerange","dm-note"].forEach(function(id){setVal(id,"")});
   document.getElementById("dm-formulas").innerHTML="";
   document.getElementById("dm-customfields").innerHTML="";
-  showResult("dm-result","ok","✅ 要货记录已保存");
+  document.getElementById("dm-calc-result").style.display="none";
+  showResult("dm-result","ok","✅ 调货记录已保存");
   renderDemands();
 }
 
@@ -1948,7 +2022,7 @@ function demandInline(id,field,v){
   var list=LS("demands",[]);
   var item=list.find(function(x){return x.id===id});
   if(item){
-    if(["meters","count","price","total"].indexOf(field)>=0){
+    if(["meters","count","cost","price","margin","tax","taxPrice","freight","totalNoFreight","totalWithFreight","avgPrice"].indexOf(field)>=0){
       item[field]=parseFloat(v)||0;
     }else{
       item[field]=v;
@@ -1964,12 +2038,12 @@ function renderDemands(){
   var q=(document.getElementById("dm-search")?document.getElementById("dm-search").value:"").trim().toLowerCase();
   if(q){
     list=list.filter(function(x){
-      return (x.customer&&x.customer.toLowerCase().indexOf(q)>=0)||(x.spec&&x.spec.toLowerCase().indexOf(q)>=0)||(x.source&&x.source.toLowerCase().indexOf(q)>=0);
+      return (x.customer&&x.customer.toLowerCase().indexOf(q)>=0)||(x.spec&&x.spec.toLowerCase().indexOf(q)>=0)||(x.source&&x.source.toLowerCase().indexOf(q)>=0)||(x.driver&&x.driver.toLowerCase().indexOf(q)>=0);
     });
   }
   list.sort(function(a,b){return b.time-a.time});
   if(list.length===0){
-    el.innerHTML='<div class="empty-tip">暂无要货记录</div>';
+    el.innerHTML='<div class="empty-tip">暂无调货记录</div>';
     return;
   }
   var h='';
@@ -1983,16 +2057,28 @@ function renderDemands(){
     h+='</div>';
     h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">';
     h+='<div>📍来源：<span contenteditable onblur="demandInline('+r.id+',\'source\',this.textContent)">'+esc(r.source)+'</span></div>';
-    h+='<div>📏米数：<span contenteditable onblur="demandInline('+r.id+',\'meters\',this.textContent)">'+r.meters+'</span></div>';
     h+='<div>📐规格：<span contenteditable onblur="demandInline('+r.id+',\'spec\',this.textContent)">'+esc(r.spec)+'</span></div>';
+    h+='<div>📏米数：<span contenteditable onblur="demandInline('+r.id+',\'meters\',this.textContent)">'+r.meters+'</span></div>';
     h+='<div>🔢支数：<span contenteditable onblur="demandInline('+r.id+',\'count\',this.textContent)">'+r.count+'</span></div>';
-    h+='<div>💰'+esc(r.priceType)+'：<span contenteditable onblur="demandInline('+r.id+',\'price\',this.textContent)">'+r.price+'</span></div>';
-    h+='<div>💵总价：<span contenteditable onblur="demandInline('+r.id+',\'total\',this.textContent)">'+r.total+'</span></div>';
-    h+='<div>📈加价：<span contenteditable onblur="demandInline('+r.id+',\'priceRange\',this.textContent)">'+esc(r.priceRange)+'</span></div>';
-    h+='<div>📝备注：<span contenteditable onblur="demandInline('+r.id+',\'note\',this.textContent)">'+esc(r.note)+'</span></div>';
+    h+='<div>💰来货：<span contenteditable onblur="demandInline('+r.id+',\'cost\',this.textContent)">'+r.cost+'</span> 元/支</div>';
+    h+='<div>💰卖价：<span contenteditable onblur="demandInline('+r.id+',\'price\',this.textContent)">'+r.price+'</span> 元/支</div>';
+    h+='<div>📈加价：<span style="color:var(--ok);font-weight:600">'+(r.margin||0).toFixed(2)+'</span> 元/支</div>';
+    h+='<div>📋税点：×<span contenteditable onblur="demandInline('+r.id+',\'tax\',this.textContent)">'+(r.tax||1)+'</span></div>';
+    h+='<div>📋含税卖价：<span style="font-weight:600">'+(r.taxPrice||0).toFixed(2)+'</span> 元/支</div>';
+    h+='<div>🚚运费：<span contenteditable onblur="demandInline('+r.id+',\'freight\',this.textContent)">'+(r.freight||0)+'</span> 元</div>';
+    h+='<div>🚛师傅：<span contenteditable onblur="demandInline('+r.id+',\'driver\',this.textContent)">'+esc(r.driver)+'</span></div>';
+    h+='<div>📈加价区间：<span contenteditable onblur="demandInline('+r.id+',\'priceRange\',this.textContent)">'+esc(r.priceRange)+'</span></div>';
+    h+='</div>';
+    // 计算结果区域
+    h+='<div style="margin-top:6px;background:var(--accent);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.8">';
+    h+='<div>📦不含运费总价：'+(r.taxPrice||0).toFixed(2)+'×'+r.count+'=<b>'+(r.totalNoFreight||0).toFixed(2)+'</b> 元</div>';
+    if(r.freight>0){
+      h+='<div>🚚含运费总价：'+(r.totalNoFreight||0).toFixed(2)+'+'+r.freight+'=<b>'+(r.totalWithFreight||0).toFixed(2)+'</b> 元</div>';
+    }
+    h+='<div style="color:var(--pri2);font-size:15px;font-weight:700">💎平均卖价：'+(r.avgPrice||0).toFixed(2)+' 元/支</div>';
     h+='</div>';
     if(r.formulas&&r.formulas.length>0){
-      h+='<div style="margin-top:6px;background:var(--accent);border-radius:8px;padding:6px 10px;font-size:12px">';
+      h+='<div style="margin-top:6px;background:#fff;border:1px dashed var(--border);border-radius:8px;padding:6px 10px;font-size:12px">';
       r.formulas.forEach(function(f){
         h+='<div><b>'+esc(f.name)+'</b>：'+esc(f.formula)+' = <span style="color:var(--pri2);font-weight:600">'+esc(f.result)+'</span></div>';
       });
