@@ -2050,35 +2050,71 @@ function renderDemands(){
   list.forEach(function(r){
     var d=new Date(r.time);
     var ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    h+='<div class="calc" style="margin-bottom:8px">';
-    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">';
-    h+='<b style="font-size:15px;color:var(--pri2)">'+esc(r.customer)+'</b>';
+    var count=r.count||0;
+    var cost=r.cost||0;
+    var price=r.price||0;
+    var margin=r.margin||0;
+    var tax=r.tax||1;
+    var taxPrice=r.taxPrice||0;
+    var freight=r.freight||0;
+    var totalNoFreight=r.totalNoFreight||0;
+    var totalWithFreight=r.totalWithFreight||0;
+    // 不含税平均
+    var avgNoTax=count>0?(price*count/count):0;
+    var avgNoTaxVal=count>0?price:0;
+    // 不含税含运费平均
+    var avgNoTaxFreight=count>0?((price*count+freight)/count):0;
+    // 含税不含运费平均
+    var avgTaxNoFreight=count>0?(taxPrice):0;
+    // 含税含运费平均
+    var avgTaxFreight=count>0?(totalWithFreight/count):0;
+
+    h+='<div class="calc" style="margin-bottom:10px;padding:12px">';
+    // 标题行
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:2px dashed var(--border)">';
+    h+='<b style="font-size:16px;color:var(--pri2)">'+esc(r.customer)+'</b>';
     h+='<button class="btn-sm" style="background:var(--err);color:#fff;font-size:11px;padding:3px 8px" onclick="delDemand('+r.id+')">删除</button>';
     h+='</div>';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">';
-    h+='<div>📍来源：<span contenteditable onblur="demandInline('+r.id+',\'source\',this.textContent)">'+esc(r.source)+'</span></div>';
-    h+='<div>📐规格：<span contenteditable onblur="demandInline('+r.id+',\'spec\',this.textContent)">'+esc(r.spec)+'</span></div>';
-    h+='<div>📏米数：<span contenteditable onblur="demandInline('+r.id+',\'meters\',this.textContent)">'+r.meters+'</span></div>';
-    h+='<div>🔢支数：<span contenteditable onblur="demandInline('+r.id+',\'count\',this.textContent)">'+r.count+'</span></div>';
-    h+='<div>💰来货：<span contenteditable onblur="demandInline('+r.id+',\'cost\',this.textContent)">'+r.cost+'</span> 元/支</div>';
-    h+='<div>💰卖价：<span contenteditable onblur="demandInline('+r.id+',\'price\',this.textContent)">'+r.price+'</span> 元/支</div>';
-    h+='<div>📈加价：<span style="color:var(--ok);font-weight:600">'+(r.margin||0).toFixed(2)+'</span> 元/支</div>';
-    h+='<div>📋税点：×<span contenteditable onblur="demandInline('+r.id+',\'tax\',this.textContent)">'+(r.tax||1)+'</span></div>';
-    h+='<div>📋含税卖价：<span style="font-weight:600">'+(r.taxPrice||0).toFixed(2)+'</span> 元/支</div>';
-    h+='<div>🚚运费：<span contenteditable onblur="demandInline('+r.id+',\'freight\',this.textContent)">'+(r.freight||0)+'</span> 元</div>';
-    h+='<div>🚛师傅：<span contenteditable onblur="demandInline('+r.id+',\'driver\',this.textContent)">'+esc(r.driver)+'</span></div>';
-    h+='<div>📈加价区间：<span contenteditable onblur="demandInline('+r.id+',\'priceRange\',this.textContent)">'+esc(r.priceRange)+'</span></div>';
-    h+='</div>';
-    // 计算结果区域
-    h+='<div style="margin-top:6px;background:var(--accent);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.8">';
-    h+='<div>📦不含运费总价：'+(r.taxPrice||0).toFixed(2)+'×'+r.count+'=<b>'+(r.totalNoFreight||0).toFixed(2)+'</b> 元</div>';
-    if(r.freight>0){
-      h+='<div>🚚含运费总价：'+(r.totalNoFreight||0).toFixed(2)+'+'+r.freight+'=<b>'+(r.totalWithFreight||0).toFixed(2)+'</b> 元</div>';
+
+    // 基本信息
+    h+='<div style="font-size:13px;margin-bottom:8px">';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px">';
+    h+='<div>规格：<span contenteditable onblur="demandInline('+r.id+',\'spec\',this.textContent)">'+esc(r.spec)+'</span></div>';
+    h+='<div>支数：<span contenteditable onblur="demandInline('+r.id+',\'count\',this.textContent)">'+count+'</span></div>';
+    h+='<div>来源：<span contenteditable onblur="demandInline('+r.id+',\'source\',this.textContent)">'+esc(r.source)+'</span></div>';
+    h+='<div>师傅：<span contenteditable onblur="demandInline('+r.id+',\'driver\',this.textContent)">'+esc(r.driver)+'</span></div>';
+    h+='</div></div>';
+
+    // 价格表
+    h+='<table style="width:100%;font-size:12px;border-collapse:collapse;margin-bottom:8px">';
+    h+='<tr style="background:var(--accent)"><th style="padding:4px;text-align:left"></th><th style="padding:4px;text-align:center">单价</th><th style="padding:4px;text-align:center">总价('+count+'支)</th><th style="padding:4px;text-align:center">均/支</th></tr>';
+    h+='<tr style="border-bottom:1px solid var(--border)"><td style="padding:4px">不含税</td><td style="padding:4px;text-align:center">'+price.toFixed(2)+'</td><td style="padding:4px;text-align:center">'+(price*count).toFixed(2)+'</td><td style="padding:4px;text-align:center">'+avgNoTaxVal.toFixed(2)+'</td></tr>';
+    if(tax!==1){
+      h+='<tr style="border-bottom:1px solid var(--border)"><td style="padding:4px">含税(×'+tax+')</td><td style="padding:4px;text-align:center">'+taxPrice.toFixed(2)+'</td><td style="padding:4px;text-align:center">'+totalNoFreight.toFixed(2)+'</td><td style="padding:4px;text-align:center">'+avgTaxNoFreight.toFixed(2)+'</td></tr>';
     }
-    h+='<div style="color:var(--pri2);font-size:15px;font-weight:700">💎平均卖价：'+(r.avgPrice||0).toFixed(2)+' 元/支</div>';
+    if(freight>0){
+      h+='<tr style="border-bottom:1px solid var(--border)"><td style="padding:4px">不含税+运费</td><td style="padding:4px;text-align:center">-</td><td style="padding:4px;text-align:center">'+(price*count+freight).toFixed(2)+'</td><td style="padding:4px;text-align:center">'+avgNoTaxFreight.toFixed(2)+'</td></tr>';
+      if(tax!==1){
+        h+='<tr style="background:#fff0f3"><td style="padding:4px;font-weight:600">含税+运费</td><td style="padding:4px;text-align:center;font-weight:600">'+taxPrice.toFixed(2)+'</td><td style="padding:4px;text-align:center;font-weight:600">'+totalWithFreight.toFixed(2)+'</td><td style="padding:4px;text-align:center;font-weight:700;color:var(--pri2)">'+avgTaxFreight.toFixed(2)+'</td></tr>';
+      }
+    }
+    h+='</table>';
+
+    // 加价信息
+    h+='<div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px">';
+    h+='<span style="background:var(--accent);padding:3px 8px;border-radius:6px">来货 '+cost.toFixed(2)+'</span>';
+    h+='<span style="background:var(--accent);padding:3px 8px;border-radius:6px">卖 '+price.toFixed(2)+'</span>';
+    h+='<span style="background:#f0fff0;padding:3px 8px;border-radius:6px;color:var(--ok);font-weight:600">加价 '+margin.toFixed(2)+'</span>';
+    if(r.priceRange){
+      h+='<span style="background:#fffbe6;padding:3px 8px;border-radius:6px;color:var(--warn)">'+esc(r.priceRange)+'</span>';
+    }
     h+='</div>';
+
+    if(r.note){
+      h+='<div style="font-size:12px;color:var(--muted);margin-bottom:4px">📝 '+esc(r.note)+'</div>';
+    }
     if(r.formulas&&r.formulas.length>0){
-      h+='<div style="margin-top:6px;background:#fff;border:1px dashed var(--border);border-radius:8px;padding:6px 10px;font-size:12px">';
+      h+='<div style="margin-top:4px;border-top:1px dashed var(--border);padding-top:4px;font-size:12px">';
       r.formulas.forEach(function(f){
         h+='<div><b>'+esc(f.name)+'</b>：'+esc(f.formula)+' = <span style="color:var(--pri2);font-weight:600">'+esc(f.result)+'</span></div>';
       });
